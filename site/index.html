@@ -428,6 +428,21 @@
   paint('sw-b', '#4f6df5');
   paint('sw-c', '#0f766e');
 
+  // Scale each preview so it fills its frame exactly, at any width.
+  const fit = () => {
+    for (const wrap of document.querySelectorAll('.frame, .shot-window')) {
+      const frame = wrap.querySelector('iframe');
+      if (!frame) continue;
+      const scale = wrap.clientWidth / 1440;
+      frame.style.transform = 'scale(' + scale + ')';
+      frame.style.height = Math.round(wrap.clientHeight / scale) + 'px';
+    }
+  };
+  addEventListener('resize', fit, { passive: true });
+  addEventListener('load', fit);
+  fit();
+  setTimeout(fit, 400);
+
   const io = new IntersectionObserver((entries) => {
     for (const entry of entries) {
       if (entry.isIntersecting) {
