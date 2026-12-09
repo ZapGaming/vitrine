@@ -1,7 +1,7 @@
 {
   "name": "vitrine",
   "version": "0.1.0",
-  "description": "A website builder for artisanal glass sites: OKLCH palettes, WCAG-verified contrast, fluid type, and frosted-glass templates you can regenerate from one seed colour.",
+  "description": "A website builder for glass and light: five modular templates, OKLCH colour from one seed, WCAG-checked contrast, and a model step that rewrites the copy for your business.",
   "type": "module",
   "license": "MIT",
   "bin": {
@@ -19,6 +19,7 @@
   "keywords": [
     "website-builder",
     "site-generator",
+    "templates",
     "glassmorphism",
     "oklch",
     "design-tokens",
@@ -36,7 +37,9 @@
     "site": "esbuild src/browser.ts --bundle --format=iife --global-name=vitrine --minify --outfile=site/vitrine.js",
     "pages": "npm run build && npm run site && node scripts/build-site.mjs",
     "prepublishOnly": "npm run typecheck && npm test && npm run build",
-    "inspect": "node scripts/inspect.mjs"
+    "inspect": "node scripts/inspect.mjs",
+    "studio-check": "node scripts/studio-check.mjs",
+    "serve": "node scripts/serve.mjs 8130 site"
   },
   "devDependencies": {
     "@types/node": "^24.10.1",

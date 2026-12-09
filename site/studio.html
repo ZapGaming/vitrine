@@ -3,8 +3,9 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Vitrine Studio — build a glass site</title>
-<meta name="description" content="The Vitrine studio: pick a seed colour and a mood, and watch a complete frosted-glass site build itself. Export the HTML.">
+<title>Vitrine Studio — pick a template, then let a model finish it</title>
+<meta name="description" content="Choose one of five glass templates, fill in the brief, and let a model rewrite the copy for your business. Export a single HTML file.">
+<link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><circle cx='50' cy='50' r='34' fill='%23ffb27a'/><circle cx='64' cy='40' r='12' fill='%238fd0ff'/></svg>">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Instrument+Serif:ital@0;1&family=Inter:wght@300;400;500;600&display=swap" rel="stylesheet">
@@ -19,6 +20,8 @@
     --faint: #948c89;
     --accent: #ffb27a;
     --accent-2: #8fd0ff;
+    --ok: #7ad9a5;
+    --bad: #ff8a8a;
     --r: 22px;
     --serif: "Instrument Serif", ui-serif, Georgia, serif;
     --sans: Inter, ui-sans-serif, system-ui, -apple-system, "Segoe UI", sans-serif;
@@ -33,9 +36,9 @@
   .atmosphere::before {
     content: ""; position: absolute; inset: -20%;
     background:
-      radial-gradient(38% 34% at 18% 12%, rgb(255 178 122 / 0.30), transparent 62%),
-      radial-gradient(32% 38% at 82% 74%, rgb(143 208 255 / 0.22), transparent 64%),
-      radial-gradient(120% 90% at 50% 0%, transparent 34%, rgb(0 0 0 / 0.72) 100%);
+      radial-gradient(38% 34% at 18% 12%, rgb(255 178 122 / 0.26), transparent 62%),
+      radial-gradient(32% 38% at 82% 74%, rgb(143 208 255 / 0.2), transparent 64%),
+      radial-gradient(120% 90% at 50% 0%, transparent 34%, rgb(0 0 0 / 0.75) 100%);
     filter: blur(30px) saturate(130%);
     animation: drift 40s ease-in-out infinite alternate;
   }
@@ -54,118 +57,125 @@
     border-radius: var(--r);
   }
 
-  .app { display: grid; grid-template-columns: 356px 1fr; height: 100vh; }
+  .app { display: grid; grid-template-columns: 372px 1fr; height: 100vh; }
 
-  /* ---------------- control rail ---------------- */
   .rail {
-    display: flex; flex-direction: column; gap: 14px; padding: 18px;
-    border-right: 1px solid var(--line); overflow-y: auto; background: rgb(10 9 11 / 0.55);
+    display: flex; flex-direction: column; gap: 12px; padding: 16px;
+    border-right: 1px solid var(--line); overflow-y: auto; background: rgb(10 9 11 / 0.58);
     backdrop-filter: blur(18px);
   }
   .rail::-webkit-scrollbar { width: 8px; }
   .rail::-webkit-scrollbar-thumb { background: rgb(255 255 255 / .1); border-radius: 99px; }
-  .brand-row { display: flex; align-items: center; gap: 10px; padding: 2px 4px 8px; }
-  .brand-mark { width: 26px; height: 26px; border-radius: 50%; background: conic-gradient(from 210deg, #ffb27a, #ff7a59, #8fd0ff, #ffb27a); animation: spin 16s linear infinite; }
-  @keyframes spin { to { transform: rotate(1turn); } }
+  .brand-row { display: flex; align-items: center; gap: 10px; padding: 2px 4px 6px; }
   .brand-link { display: flex; align-items: center; gap: 10px; color: inherit; text-decoration: none; }
   .brand-link strong { font-family: var(--serif); font-size: 1.25rem; font-weight: 400; letter-spacing: -.01em; }
+  .brand-mark { width: 26px; height: 26px; border-radius: 50%; background: conic-gradient(from 210deg, #ffb27a, #ff7a59, #8fd0ff, #ffb27a); animation: spin 16s linear infinite; }
+  @keyframes spin { to { transform: rotate(1turn); } }
   .studio-tag { font-size: .7rem; letter-spacing: .14em; text-transform: uppercase; color: var(--faint); }
-  .examples-link { margin-left: auto; font-size: .76rem; color: var(--muted); text-decoration: none; border-bottom: 1px solid transparent; }
+  .examples-link { margin-left: auto; font-size: .76rem; color: var(--muted); border-bottom: 1px solid transparent; }
   .examples-link:hover { color: var(--ink); border-color: currentColor; }
 
-  .group { padding: 14px; border-radius: 16px; border: 1px solid var(--line); background: var(--panel); }
-  .group h2 { font-size: .68rem; letter-spacing: .16em; text-transform: uppercase; color: var(--faint); margin: 0 0 12px; font-weight: 600; }
-  .row { display: grid; gap: 10px; }
+  .group { padding: 13px; border-radius: 16px; border: 1px solid var(--line); background: var(--panel); }
+  .group h2 { font-size: .66rem; letter-spacing: .16em; text-transform: uppercase; color: var(--faint); margin: 0 0 11px; font-weight: 600; display: flex; align-items: center; gap: 8px; }
+  .group h2 .count { margin-left: auto; letter-spacing: .04em; text-transform: none; font-weight: 400; }
+
+  .templates { display: grid; gap: 6px; }
+  .tpl {
+    display: grid; grid-template-columns: 26px 1fr; gap: 9px; align-items: start; width: 100%;
+    text-align: left; font: inherit; color: var(--muted); cursor: pointer;
+    background: rgb(255 255 255 / .03); border: 1px solid transparent; border-radius: 12px; padding: 9px 10px;
+    transition: all .25s ease;
+  }
+  .tpl:hover { color: var(--ink); background: rgb(255 255 255 / .06); }
+  .tpl[aria-pressed="true"] { color: var(--ink); border-color: rgb(255 178 122 / .5); background: rgb(255 178 122 / .1); }
+  .tpl .dot { width: 20px; height: 20px; border-radius: 7px; border: 1px solid rgb(255 255 255 / .25); margin-top: 2px; }
+  .tpl b { display: block; font-size: .86rem; font-weight: 500; }
+  .tpl small { display: block; font-size: .72rem; color: var(--faint); line-height: 1.35; }
+
+  .row { display: grid; gap: 9px; }
   .row.two { grid-template-columns: 1fr 1fr; }
-  label.field { display: grid; gap: 5px; font-size: .72rem; letter-spacing: .06em; text-transform: uppercase; color: var(--faint); }
-  input[type="text"], select, textarea {
+  label.field { display: grid; gap: 4px; font-size: .68rem; letter-spacing: .07em; text-transform: uppercase; color: var(--faint); }
+  input[type="text"], input[type="email"], select, textarea {
     font: inherit; font-size: .86rem; color: var(--ink); background: rgb(255 255 255 / .05);
     border: 1px solid var(--line); border-radius: 10px; padding: 9px 11px; outline: none; width: 100%;
     transition: border-color .25s ease, background .25s ease;
   }
-  input[type="text"]:focus, select:focus { border-color: rgb(255 178 122 / .6); background: rgb(255 255 255 / .08); }
+  textarea { resize: vertical; min-height: 62px; line-height: 1.45; }
+  input:focus, select:focus, textarea:focus { border-color: rgb(255 178 122 / .6); background: rgb(255 255 255 / .08); }
   select option { background: #141215; }
-  .seed-row { display: flex; gap: 10px; align-items: center; }
-  input[type="color"] {
-    width: 44px; height: 40px; padding: 3px; border-radius: 11px; border: 1px solid var(--line);
-    background: none; cursor: pointer;
-  }
-  .swatches { display: flex; gap: 4px; margin-top: 10px; }
-  .swatches i { height: 22px; flex: 1; border-radius: 5px; border: 1px solid rgb(255 255 255 / .08); }
+  .seed-row { display: flex; gap: 9px; align-items: center; }
+  input[type="color"] { width: 42px; height: 38px; padding: 3px; border-radius: 10px; border: 1px solid var(--line); background: none; cursor: pointer; flex: none; }
+  .swatches { display: flex; gap: 3px; margin-top: 9px; }
+  .swatches i { height: 20px; flex: 1; border-radius: 4px; border: 1px solid rgb(255 255 255 / .08); }
 
-  .chips { display: flex; flex-wrap: wrap; gap: 6px; }
+  .chips { display: flex; flex-wrap: wrap; gap: 5px; }
   .chip {
-    font: inherit; font-size: .78rem; padding: 6px 11px; border-radius: 99px; cursor: pointer;
-    background: rgb(255 255 255 / .05); border: 1px solid var(--line); color: var(--muted);
-    transition: all .25s ease;
+    font: inherit; font-size: .76rem; padding: 5px 10px; border-radius: 99px; cursor: pointer;
+    background: rgb(255 255 255 / .05); border: 1px solid var(--line); color: var(--muted); transition: all .25s ease;
   }
-  .chip:hover { color: var(--ink); border-color: rgb(255 255 255 / .28); }
+  .chip:hover { color: var(--ink); }
   .chip[aria-pressed="true"] { background: rgb(255 178 122 / .16); border-color: rgb(255 178 122 / .55); color: #ffd7bb; }
 
-  .switch { display: flex; align-items: center; justify-content: space-between; gap: 10px; font-size: .82rem; color: var(--muted); padding: 5px 0; }
+  .switch { display: flex; align-items: center; justify-content: space-between; gap: 10px; font-size: .82rem; color: var(--muted); padding: 4px 0; }
   .switch input { appearance: none; width: 34px; height: 20px; border-radius: 99px; background: rgb(255 255 255 / .12); position: relative; cursor: pointer; transition: background .25s ease; flex: none; }
   .switch input::after { content: ""; position: absolute; top: 3px; left: 3px; width: 14px; height: 14px; border-radius: 50%; background: #fff; transition: transform .25s cubic-bezier(.2,.7,.2,1); }
   .switch input:checked { background: rgb(255 178 122 / .72); }
   .switch input:checked::after { transform: translateX(14px); }
 
-  .actions { display: grid; gap: 8px; margin-top: auto; padding-top: 4px; }
   .btn {
-    font: inherit; font-weight: 500; font-size: .88rem; padding: 11px 16px; border-radius: 12px; cursor: pointer;
+    font: inherit; font-weight: 500; font-size: .87rem; padding: 10px 15px; border-radius: 12px; cursor: pointer;
     border: 1px solid transparent; display: inline-flex; align-items: center; justify-content: center; gap: 8px;
     transition: transform .4s cubic-bezier(.2,.7,.2,1), box-shadow .4s ease, background .3s ease;
   }
   .btn.primary { background: linear-gradient(160deg, #ffd4b6, #ff9d63); color: #26150c; box-shadow: 0 18px 40px -22px rgb(255 157 99 / .9); }
   .btn.primary:hover { transform: translateY(-2px); }
+  .btn.primary[disabled] { opacity: .55; cursor: progress; transform: none; }
   .btn.ghost { background: rgb(255 255 255 / .06); border-color: var(--line); color: var(--ink); }
   .btn.ghost:hover { background: rgb(255 255 255 / .1); }
+  .actions { display: grid; gap: 8px; margin-top: auto; padding-top: 6px; }
   .cmd {
-    font-family: ui-monospace, "Cascadia Code", Menlo, monospace; font-size: .68rem; color: var(--muted);
+    font-family: ui-monospace, "Cascadia Code", Menlo, monospace; font-size: .67rem; color: var(--muted);
     background: rgb(0 0 0 / .35); border: 1px solid var(--line); border-radius: 10px; padding: 9px 10px;
     overflow-x: auto; white-space: nowrap; cursor: pointer;
   }
-  .cmd:hover { color: var(--ink); border-color: rgb(255 255 255 / .22); }
+  .cmd:hover { color: var(--ink); }
 
-  /* ---------------- stage ---------------- */
+  .note { font-size: .72rem; color: var(--faint); line-height: 1.4; margin: 0; }
+  .note b { color: var(--muted); font-weight: 500; }
+  .status { font-size: .76rem; border-radius: 9px; padding: 8px 10px; display: none; }
+  .status.show { display: block; }
+  .status.ok { background: rgb(122 217 165 / .12); color: var(--ok); border: 1px solid rgb(122 217 165 / .3); }
+  .status.err { background: rgb(255 138 138 / .1); color: var(--bad); border: 1px solid rgb(255 138 138 / .3); }
+  .changes { display: grid; gap: 6px; margin-top: 8px; max-height: 176px; overflow-y: auto; }
+  .change { font-size: .74rem; border-left: 2px solid rgb(255 178 122 / .5); padding-left: 8px; color: var(--muted); }
+  .change b { display: block; color: var(--ink); font-weight: 500; font-size: .74rem; }
+  .change s { color: var(--faint); text-decoration-color: rgb(255 255 255 / .25); }
+  .change em { color: #ffd7bb; font-style: normal; }
+
   .stage { position: relative; display: grid; grid-template-rows: auto 1fr; min-width: 0; }
-  .stage-bar {
-    display: flex; align-items: center; gap: 12px; padding: 14px 18px; border-bottom: 1px solid var(--line);
-    background: rgb(10 9 11 / .4); backdrop-filter: blur(14px);
-  }
+  .stage-bar { display: flex; align-items: center; gap: 12px; padding: 13px 18px; border-bottom: 1px solid var(--line); background: rgb(10 9 11 / .4); backdrop-filter: blur(14px); }
   .seg { display: inline-flex; gap: 4px; padding: 3px; border-radius: 11px; border: 1px solid var(--line); background: rgb(255 255 255 / .04); }
-  .seg button { font: inherit; font-size: .76rem; color: var(--muted); background: none; border: 0; padding: 5px 11px; border-radius: 8px; cursor: pointer; }
+  .seg button { font: inherit; font-size: .75rem; color: var(--muted); background: none; border: 0; padding: 5px 11px; border-radius: 8px; cursor: pointer; }
   .seg button[aria-pressed="true"] { background: rgb(255 255 255 / .12); color: var(--ink); }
-  .stage-meta { margin-left: auto; font-size: .72rem; color: var(--faint); letter-spacing: .04em; display: flex; gap: 14px; }
+  .stage-meta { margin-left: auto; font-size: .71rem; color: var(--faint); letter-spacing: .04em; display: flex; gap: 14px; flex-wrap: wrap; }
   .stage-meta b { color: var(--muted); font-weight: 500; }
 
-  .viewport { padding: 20px; display: grid; place-items: center; overflow: auto; }
-  .device {
-    width: 100%; height: 100%; max-width: 1180px; border-radius: 18px; overflow: hidden;
-    border: 1px solid var(--line); box-shadow: 0 50px 120px -60px #000, 0 0 0 1px rgb(255 255 255 / .04);
-    background: #111; transition: max-width .5s cubic-bezier(.2,.7,.2,1);
-  }
+  .viewport { padding: 18px; display: grid; place-items: center; overflow: auto; }
+  .device { width: 100%; height: 100%; max-width: 1180px; border-radius: 18px; overflow: hidden; border: 1px solid var(--line); box-shadow: 0 50px 120px -60px #000; background: #111; transition: max-width .5s cubic-bezier(.2,.7,.2,1); }
   .device iframe { width: 100%; height: 100%; border: 0; display: block; background: #111; }
   .viewport[data-size="tablet"] .device { max-width: 820px; }
   .viewport[data-size="phone"] .device { max-width: 400px; }
-  .viewport::-webkit-scrollbar { width: 8px; height: 8px; }
-  .viewport::-webkit-scrollbar-thumb { background: rgb(255 255 255 / .1); border-radius: 99px; }
 
-  .toast {
-    position: fixed; left: 50%; bottom: 26px; translate: -50% 0; padding: 10px 16px; border-radius: 99px;
-    background: rgb(255 255 255 / .1); border: 1px solid var(--line); backdrop-filter: blur(18px);
-    font-size: .82rem; color: var(--ink); opacity: 0; pointer-events: none;
-    transition: opacity .3s ease, translate .3s ease;
-  }
+  .toast { position: fixed; left: 50%; bottom: 24px; translate: -50% 0; padding: 10px 16px; border-radius: 99px; background: rgb(255 255 255 / .1); border: 1px solid var(--line); backdrop-filter: blur(18px); font-size: .82rem; opacity: 0; pointer-events: none; transition: opacity .3s ease, translate .3s ease; }
   .toast.show { opacity: 1; translate: -50% -6px; }
 
-  @media (max-width: 900px) {
+  @media (max-width: 980px) {
     body { overflow: auto; }
     .app { grid-template-columns: 1fr; height: auto; }
     .rail { border-right: 0; border-bottom: 1px solid var(--line); }
     .stage { height: 80vh; }
   }
-  @media (prefers-reduced-motion: reduce) {
-    * { animation-duration: .001ms !important; transition-duration: .001ms !important; }
-  }
+  @media (prefers-reduced-motion: reduce) { * { animation-duration: .001ms !important; transition-duration: .001ms !important; } }
 </style>
 </head>
 <body>
@@ -179,8 +189,13 @@
         <strong>Vitrine</strong>
       </a>
       <span class="studio-tag">studio</span>
-      <a class="examples-link" href="index.html#examples">examples</a>
+      <a class="examples-link" href="index.html#templates">templates</a>
     </div>
+
+    <section class="group">
+      <h2>Template <span class="count" id="tpl-count"></span></h2>
+      <div class="templates" id="templates"></div>
+    </section>
 
     <section class="group">
       <h2>Brief</h2>
@@ -209,25 +224,25 @@
     </section>
 
     <section class="group">
-      <h2>Sections</h2>
-      <div class="row">
-        <label class="switch">Selected work <input type="checkbox" id="s-work" checked></label>
-        <label class="switch">Studio story <input type="checkbox" id="s-story" checked></label>
-        <label class="switch">Testimonial <input type="checkbox" id="s-quote" checked></label>
-        <label class="switch">Contact panel <input type="checkbox" id="s-cta" checked></label>
-        <label class="switch">Hand-drawn marks <input type="checkbox" id="s-scribbles" checked></label>
-      </div>
+      <h2>Template fields <span class="count" id="field-count"></span></h2>
+      <div class="row" id="fields"></div>
     </section>
 
     <section class="group">
-      <h2>Contact</h2>
-      <div class="row two">
-        <label class="field">Email
-          <input id="email" type="text" value="hello@ninefold.studio" spellcheck="false">
+      <h2>Let a model finish it</h2>
+      <div class="row">
+        <label class="field">Provider
+          <select id="provider"></select>
         </label>
-        <label class="field">Button
-          <input id="cta" type="text" value="Start a project" spellcheck="false">
+        <label class="field" id="key-wrap" hidden>Zen key
+          <input id="apikey" type="password" placeholder="sk-… (Console key)" spellcheck="false">
         </label>
+        <p class="note" id="provider-note"></p>
+      </div>
+      <div class="row" style="margin-top:9px">
+        <button class="btn primary" id="polish">Polish the copy</button>
+        <p class="status" id="status" role="status"></p>
+        <div class="changes" id="changes"></div>
       </div>
     </section>
 
@@ -246,6 +261,7 @@
         <button data-size="phone" aria-pressed="false">Phone</button>
       </div>
       <div class="stage-meta">
+        <span id="m-template">atelier</span>
         <span>seed <b id="m-seed">#c2703f</b></span>
         <span>mood <b id="m-mood">dusk</b></span>
         <span><b id="m-size">0 KB</b> self-contained</span>
@@ -254,7 +270,7 @@
     </div>
     <div class="viewport" id="viewport" data-size="desktop">
       <div class="device">
-        <iframe id="preview" title="Site preview" sandbox="allow-scripts allow-popups"></iframe>
+        <iframe id="preview" title="Site preview" sandbox="allow-scripts allow-popups allow-forms"></iframe>
       </div>
     </div>
   </main>
@@ -267,17 +283,18 @@
 (() => {
   const v = window.vitrine;
   const $ = (id) => document.getElementById(id);
+
   const state = {
+    templateId: 'atelier',
     brand: 'Ninefold',
     tagline: 'glass, light and slow motion',
     seed: '#c2703f',
     mood: 'dusk',
-    email: 'hello@ninefold.studio',
-    ctaLabel: 'Start a project',
-    scribbles: true,
-    sections: { work: true, story: true, quote: true, cta: true },
+    values: {},
+    provider: 'pollinations',
   };
 
+  let template = v.getTemplate(state.templateId);
   let current = '';
   let timer = 0;
 
@@ -286,20 +303,25 @@
     el.textContent = message;
     el.classList.add('show');
     clearTimeout(el._t);
-    el._t = setTimeout(() => el.classList.remove('show'), 1800);
+    el._t = setTimeout(() => el.classList.remove('show'), 1900);
+  };
+
+  const fieldValue = (spec) => {
+    const raw = state.values[spec.key];
+    if (raw !== undefined) return raw;
+    return spec.default;
   };
 
   function cliCommand() {
-    const parts = [
-      'vitrine build',
-      `--brand "${state.brand}"`,
-      `--tagline "${state.tagline}"`,
-      `--seed "${state.seed}"`,
-      `--mood ${state.mood}`,
-      `--out site.html`,
-    ];
-    if (!state.scribbles) parts.splice(6, 0, '--no-scribbles');
-    for (const [key, on] of Object.entries(state.sections)) if (!on) parts.splice(6, 0, `--no-${key}`);
+    const parts = ['vitrine build', `--template ${template.id}`, `--brand "${state.brand}"`, `--seed "${state.seed}"`, `--mood ${state.mood}`];
+    for (const spec of template.fields) {
+      const value = fieldValue(spec);
+      if (value === '' || value === undefined) continue;
+      if (spec.type === 'toggle') { if (!value) parts.push(`--no-${spec.key}`); continue; }
+      const text = String(value).replace(/\n/g, ' | ');
+      parts.push(`--set ${spec.key}="${text.length > 40 ? text.slice(0, 40) + '…' : text}"`);
+    }
+    parts.push('--out site.html');
     return parts.join(' ');
   }
 
@@ -310,21 +332,52 @@
       .join('');
   }
 
+  function renderFieldInputs() {
+    $('field-count').textContent = `${template.fields.length} fields`;
+    $('fields').innerHTML = template.fields
+      .map((spec) => {
+        const value = fieldValue(spec);
+        const id = `f-${spec.key}`;
+        if (spec.type === 'toggle') {
+          return `<label class="switch">${spec.label}<input type="checkbox" id="${id}" data-key="${spec.key}" ${value ? 'checked' : ''}></label>`;
+        }
+        if (spec.type === 'longtext' || spec.type === 'lines') {
+          const rows = spec.type === 'lines' ? 4 : 3;
+          return `<label class="field">${spec.label}<textarea id="${id}" data-key="${spec.key}" rows="${rows}" spellcheck="false">${String(value ?? '')}</textarea></label>`;
+        }
+        if (spec.type === 'select') {
+          return `<label class="field">${spec.label}<select id="${id}" data-key="${spec.key}">${(spec.options ?? [])
+            .map((o) => `<option ${o === value ? 'selected' : ''}>${o}</option>`)
+            .join('')}</select></label>`;
+        }
+        return `<label class="field">${spec.label}<input type="text" id="${id}" data-key="${spec.key}" value="${String(value ?? '').replace(/"/g, '&quot;')}" spellcheck="false"></label>`;
+      })
+      .join('');
+
+    for (const el of $('fields').querySelectorAll('[data-key]')) {
+      const key = el.dataset.key;
+      const handler = () => {
+        state.values[key] = el.type === 'checkbox' ? el.checked : el.value;
+        schedule();
+      };
+      el.addEventListener(el.tagName === 'SELECT' ? 'change' : 'input', handler);
+      if (el.type === 'checkbox') el.addEventListener('change', handler);
+    }
+  }
+
   function generate() {
-    current = v.buildSite({
+    current = template.build({
       brand: state.brand,
       tagline: state.tagline,
       seed: state.seed,
       mood: state.mood,
-      email: state.email,
-      ctaLabel: state.ctaLabel,
-      scribbles: state.scribbles,
-      sections: state.sections,
+      values: state.values,
     });
 
     $('preview').srcdoc = current;
     $('m-seed').textContent = state.seed;
     $('m-mood').textContent = state.mood;
+    $('m-template').textContent = template.id;
     $('m-size').textContent = `${(current.length / 1024).toFixed(1)} KB`;
     $('cmd').textContent = cliCommand();
 
@@ -335,33 +388,79 @@
 
   function schedule() {
     clearTimeout(timer);
-    timer = setTimeout(generate, 160);
+    timer = setTimeout(generate, 140);
   }
 
-  $('moods').innerHTML = v.MOODS.map(
-    (mood) => `<button class="chip" data-mood="${mood}" aria-pressed="${mood === state.mood}">${mood}</button>`,
+  /* template picker */
+  $('templates').innerHTML = v.TEMPLATES.map(
+    (t) => `<button class="tpl" data-tpl="${t.id}" aria-pressed="${t.id === state.templateId}">
+      <span class="dot" style="background:${t.accent}"></span>
+      <span><b>${t.name}</b><small>${t.blurb}</small></span>
+    </button>`,
   ).join('');
+  $('tpl-count').textContent = `${v.TEMPLATES.length} templates`;
 
-  $('moods').addEventListener('click', (e) => {
-    const btn = e.target.closest('[data-mood]');
+  $('templates').addEventListener('click', (event) => {
+    const btn = event.target.closest('[data-tpl]');
+    if (!btn) return;
+    selectTemplate(btn.dataset.tpl);
+  });
+
+  function selectTemplate(id) {
+    template = v.getTemplate(id);
+    state.templateId = template.id;
+    state.values = {};
+    state.seed = template.seed;
+    state.mood = template.mood;
+    $('seed').value = state.seed;
+    $('seedhex').value = state.seed;
+    const tagline = template.fields.find((f) => f.key === 'tagline');
+    if (tagline && typeof tagline.default === 'string') {
+      state.tagline = tagline.default;
+      $('tagline').value = tagline.default;
+    }
+    for (const b of $('templates').children) b.setAttribute('aria-pressed', String(b.dataset.tpl === template.id));
+    for (const b of $('moods').children) b.setAttribute('aria-pressed', String(b.dataset.mood === state.mood));
+    renderSwatches();
+    renderFieldInputs();
+    clearChanges();
+    generate();
+  }
+
+  /* providers */
+  $('moods').innerHTML = v.MOODS.map((m) => `<button class="chip" data-mood="${m}" aria-pressed="${m === state.mood}">${m}</button>`).join('');
+  $('moods').addEventListener('click', (event) => {
+    const btn = event.target.closest('[data-mood]');
     if (!btn) return;
     state.mood = btn.dataset.mood;
     for (const b of $('moods').children) b.setAttribute('aria-pressed', String(b.dataset.mood === state.mood));
     schedule();
   });
 
+  $('provider').innerHTML = v.PROVIDERS.map(
+    (p) => `<option value="${p}" ${p === state.provider ? 'selected' : ''}>${v.PROVIDER_INFO[p].name}</option>`,
+  ).join('');
+
+  function syncProvider() {
+    const info = v.PROVIDER_INFO[state.provider];
+    $('key-wrap').hidden = !info.needsKey;
+    $('provider-note').innerHTML = `<b>${info.model}</b> — ${info.note}`;
+    $('polish').textContent = state.provider === 'offline' ? 'Fill blanks' : 'Polish the copy';
+  }
+  $('provider').addEventListener('change', (event) => {
+    state.provider = event.target.value;
+    syncProvider();
+  });
+
+  /* brief + seed */
   $('brand').addEventListener('input', (e) => { state.brand = e.target.value || 'Untitled'; schedule(); });
   $('tagline').addEventListener('input', (e) => { state.tagline = e.target.value; schedule(); });
-  $('email').addEventListener('input', (e) => { state.email = e.target.value; schedule(); });
-  $('cta').addEventListener('input', (e) => { state.ctaLabel = e.target.value; schedule(); });
-
   $('seed').addEventListener('input', (e) => {
     state.seed = e.target.value;
     $('seedhex').value = state.seed;
     renderSwatches();
     schedule();
   });
-
   $('seedhex').addEventListener('input', (e) => {
     const value = e.target.value.trim();
     if (!/^#?[0-9a-f]{6}$/i.test(value)) return;
@@ -371,13 +470,57 @@
     schedule();
   });
 
-  for (const [key, id] of [['work', 's-work'], ['story', 's-story'], ['quote', 's-quote'], ['cta', 's-cta']]) {
-    $(id).addEventListener('change', (e) => { state.sections[key] = e.target.checked; schedule(); });
+  /* polish */
+  function clearChanges() {
+    $('changes').innerHTML = '';
+    $('status').className = 'status';
+    $('status').textContent = '';
   }
-  $('s-scribbles').addEventListener('change', (e) => { state.scribbles = e.target.checked; schedule(); });
 
-  $('size').addEventListener('click', (e) => {
-    const btn = e.target.closest('button[data-size]');
+  $('polish').addEventListener('click', async () => {
+    const button = $('polish');
+    const status = $('status');
+    button.disabled = true;
+    const label = button.textContent;
+    button.textContent = state.provider === 'offline' ? 'Filling…' : 'Thinking…';
+    clearChanges();
+    try {
+      const result = await v.polish({
+        template,
+        brand: state.brand,
+        tagline: state.tagline,
+        seed: state.seed,
+        mood: state.mood,
+        values: state.values,
+        provider: state.provider,
+        ...($('apikey').value ? { apiKey: $('apikey').value } : {}),
+      });
+
+      state.values = result.values;
+      renderFieldInputs();
+      generate();
+
+      status.className = 'status show ok';
+      status.textContent = `${result.note} · ${result.provider}${result.model !== 'none' ? ' / ' + result.model : ''} · ${result.ms}ms`;
+      $('changes').innerHTML = result.changes
+        .map((c) => `<div class="change"><b>${c.label}</b><s>${c.from.replace(/\n/g, ' / ').slice(0, 90) || '(empty)'}</s><br><em>${c.to.replace(/\n/g, ' / ').slice(0, 130)}</em></div>`)
+        .join('');
+    } catch (err) {
+      status.className = 'status show err';
+      const message = err && err.message ? err.message : String(err);
+      status.textContent = message.slice(0, 300);
+      if (state.provider === 'zen' && /failed to fetch|network/i.test(message)) {
+        status.textContent = 'Zen blocked this browser request (CORS). The CLI can call it with --provider zen --key …';
+      }
+    } finally {
+      button.disabled = false;
+      button.textContent = label;
+    }
+  });
+
+  /* stage + export */
+  $('size').addEventListener('click', (event) => {
+    const btn = event.target.closest('button[data-size]');
     if (!btn) return;
     $('viewport').dataset.size = btn.dataset.size;
     for (const b of $('size').children) b.setAttribute('aria-pressed', String(b === btn));
@@ -391,7 +534,7 @@
     a.download = `${(state.brand || 'site').toLowerCase().replace(/[^a-z0-9]+/g, '-')}.html`;
     a.click();
     setTimeout(() => URL.revokeObjectURL(url), 4000);
-    toast('Downloaded — upload it anywhere, it is one file');
+    toast('Downloaded — one file, no dependencies');
   });
 
   $('open').addEventListener('click', () => {
@@ -410,8 +553,13 @@
     }
   });
 
+  syncProvider();
   renderSwatches();
+  renderFieldInputs();
   generate();
+
+  const wanted = new URLSearchParams(location.search).get('template');
+  if (wanted && v.TEMPLATE_IDS.includes(wanted)) selectTemplate(wanted);
 })();
 </script>
 </body>

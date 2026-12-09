@@ -10,7 +10,9 @@ import { SCHEMES, buildPalette } from './palette.js';
 import { buildSpacingScale, buildTypeScale } from './scale.js';
 import { buildGrid } from './grid.js';
 import { VERSION } from './version.js';
-import { MOODS, buildSite, type Mood } from './site.js';
+import { MOODS, type Mood, type TemplateModule } from './kit.js';
+import { TEMPLATES, getTemplate } from './templates/index.js';
+import { PROVIDERS, PolishError, polish, type ProviderName } from './polish.js';
 import { auditPairs, formatContrastMd, formatGridMd, formatPaletteMd, formatSpaceMd, formatTypeMd } from './format.js';
 import { buildGrid as grid } from './grid.js';
 
@@ -170,6 +172,30 @@ Examples
   vitrine audit --input a11y.json --target 4.5
 `;
 
+function defaultTagline(template: TemplateModule): string {
+  return String(template.fields.find((f) => f.key === 'tagline')?.default ?? '');
+}
+
+/** `--field value` plus `--set key=value`, mapped onto the template's fields. */
+function collectValues(template: TemplateModule, args: Args): Record<string, string | boolean> {
+  const values: Record<string, string | boolean> = {};
+  for (const spec of template.fields) {
+    const raw = flag(args, spec.key);
+    if (raw === undefined) continue;
+    values[spec.key] = spec.type === 'toggle' ? raw !== 'false' : raw;
+  }
+  for (const entry of all(args, 'set')) {
+    const at = entry.indexOf('=');
+    if (at < 0) fail(`--set expects key=value, got "${entry}"`);
+    values[entry.slice(0, at).trim()] = entry.slice(at + 1);
+  }
+  if (args.flags.has('no-scribbles')) values.scribbles = false;
+  for (const key of ['work', 'story', 'quote', 'cta']) {
+    if (args.flags.has(`no-${key}`)) values[key] = false;
+  }
+  return values;
+}
+
 async function main(): Promise<void> {
   const argv = process.argv.slice(2);
   const args = parseArgs(argv);
@@ -187,28 +213,104 @@ async function main(): Promise<void> {
   switch (command) {
     case 'build':
     case 'site': {
-      const mood = flag(args, 'mood', 'dusk')! as Mood;
+      const template = getTemplate(flag(args, 'template'));
+      const mood = flag(args, 'mood', template.mood)! as Mood;
       if (!MOODS.includes(mood)) fail(`unknown mood "${mood}". Try: ${MOODS.join(', ')}`);
 
-      const html = buildSite({
-        brand: flag(args, 'brand', 'Ninefold')!,
-        tagline: flag(args, 'tagline', 'glass, light and slow motion')!,
-        seed: flag(args, 'seed', '#c2703f')!,
+      const spec = flag(args, 'spec');
+      const stored = spec ? JSON.parse(await readFile(resolve(spec), 'utf8')) : {};
+      const values = { ...(stored.values ?? {}), ...collectValues(template, args) };
+
+      const html = template.build({
+        brand: flag(args, 'brand', stored.brand ?? 'Ninefold')!,
+        tagline: flag(args, 'tagline', stored.tagline ?? defaultTagline(template))!,
+        seed: flag(args, 'seed', stored.seed ?? template.seed)!,
         mood,
-        scribbles: !args.flags.has('no-scribbles'),
-        sections: {
-          work: !args.flags.has('no-work'),
-          story: !args.flags.has('no-story'),
-          quote: !args.flags.has('no-quote'),
-          cta: !args.flags.has('no-cta'),
-        },
-        ...(flag(args, 'email') ? { email: flag(args, 'email')! } : {}),
-        ...(flag(args, 'cta') ? { ctaLabel: flag(args, 'cta')! } : {}),
+        values,
       });
 
       const target = flag(args, 'out');
       if (target) out(await writeOut(target, html));
       else process.stdout.write(html);
+      return;
+    }
+
+    case 'templates': {
+      if (flag(args, 'json')) {
+        printJson(
+          TEMPLATES.map((t) => ({
+            id: t.id,
+            name: t.name,
+            blurb: t.blurb,
+            seed: t.seed,
+            mood: t.mood,
+            fields: t.fields.map((f) => ({ key: f.key, label: f.label, type: f.type, default: f.default })),
+          })),
+        );
+        return;
+      }
+      for (const t of TEMPLATES) {
+        out(`${t.id.padEnd(9)} ${t.name.padEnd(9)} ${t.mood.padEnd(8)} ${t.blurb}`);
+      }
+      out('');
+      for (const t of TEMPLATES) {
+        out(`${t.id}: ${t.fields.map((f) => `--${f.key}`).join(' ')}`);
+      }
+      return;
+    }
+
+    case 'polish': {
+      const template = getTemplate(flag(args, 'template'));
+      const provider = flag(args, 'provider', 'pollinations')! as ProviderName;
+      if (!PROVIDERS.includes(provider)) fail(`unknown provider "${provider}". Try: ${PROVIDERS.join(', ')}`);
+
+      const spec = flag(args, 'spec');
+      const stored = spec ? JSON.parse(await readFile(resolve(spec), 'utf8')) : {};
+      const values = { ...(stored.values ?? {}), ...collectValues(template, args) };
+
+      const brief = {
+        template,
+        brand: flag(args, 'brand', stored.brand ?? 'Ninefold')!,
+        tagline: flag(args, 'tagline', stored.tagline ?? defaultTagline(template))!,
+        seed: flag(args, 'seed', stored.seed ?? template.seed)!,
+        mood: (flag(args, 'mood', stored.mood ?? template.mood)! as Mood),
+        values,
+        provider,
+        ...(flag(args, 'key') ? { apiKey: flag(args, 'key')! } : {}),
+        ...(flag(args, 'model') ? { model: flag(args, 'model')! } : {}),
+      };
+
+      let result;
+      try {
+        result = await polish(brief);
+      } catch (err) {
+        if (err instanceof PolishError) fail(`${err.provider}: ${err.message}`);
+        throw err;
+      }
+
+      out(`${result.provider} (${result.model}) — ${result.note} in ${result.ms}ms`);
+      for (const change of result.changes) {
+        out(`\n• ${change.label}`);
+        out(`  before: ${change.from.replace(/\n/g, ' / ').slice(0, 160)}`);
+        out(`  after:  ${change.to.replace(/\n/g, ' / ').slice(0, 160)}`);
+      }
+
+      const payload = {
+        template: template.id,
+        brand: brief.brand,
+        tagline: brief.tagline,
+        seed: brief.seed,
+        mood: brief.mood,
+        values: result.values,
+      };
+
+      const specOut = flag(args, 'out');
+      if (specOut) out(`\nwrote ${await writeOut(specOut, `${JSON.stringify(payload, null, 2)}\n`)}`);
+
+      if (flag(args, 'html')) {
+        const html = template.build({ ...payload, mood: payload.mood as Mood });
+        out(`wrote ${await writeOut(flag(args, 'html')!, html)}`);
+      }
       return;
     }
 

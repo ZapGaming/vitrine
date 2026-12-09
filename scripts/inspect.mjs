@@ -8,11 +8,18 @@
  */
 
 import { spawn } from 'node:child_process';
-import { mkdtempSync, writeFileSync } from 'node:fs';
+import { existsSync, mkdtempSync, writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 
-const CHROME = process.env.CHROME_PATH ?? 'C:/Program Files/Google/Chrome/Application/chrome.exe';
+const CHROME =
+  process.env.CHROME_PATH ??
+  (existsSync('/usr/bin/google-chrome')
+    ? '/usr/bin/google-chrome'
+    : existsSync('/Applications/Google Chrome.app/Contents/MacOS/Google Chrome')
+      ? '/Applications/Google Chrome.app/Contents/MacOS/Google Chrome'
+      : 'C:/Program Files/Google/Chrome/Application/chrome.exe');
+const SANDBOX = process.env.CI ? ['--no-sandbox', '--disable-dev-shm-usage'] : [];
 
 const url = process.argv[2];
 if (!url) {
@@ -27,6 +34,7 @@ const port = 9222 + Math.floor(Math.random() * 400);
 
 const chrome = spawn(CHROME, [
   '--headless=new',
+  ...SANDBOX,
   '--disable-gpu',
   '--hide-scrollbars',
   `--remote-debugging-port=${port}`,

@@ -44,6 +44,26 @@ jobs:
       - name: Site bundle
         run: npm run site
 
+  browser:
+    name: Studio behaviour
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+      - run: npm ci
+      - name: Build engine, bundle and examples
+        run: npm run pages
+      - name: Drive the studio in headless Chrome
+        run: |
+          node scripts/serve.mjs 8130 site &
+          sleep 2
+          node scripts/studio-check.mjs http://127.0.0.1:8130/studio.html
+      - name: Measure overflow and console errors on every page
+        run: node scripts/check-pages.mjs http://127.0.0.1:8130
+
   a11y-fixture:
     name: Contrast gate
     runs-on: ubuntu-latest
