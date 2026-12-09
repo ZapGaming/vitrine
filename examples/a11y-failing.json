@@ -1,0 +1,5 @@
+[
+  { "foreground": "#999999", "background": "#ffffff", "label": "body copy on white", "fontSize": 16 },
+  { "foreground": "#8b8b8b", "background": "#ffffff", "label": "caption on white", "fontSize": 12 },
+  { "foreground": "#111827", "background": "#ffffff", "label": "headings on white", "fontSize": 32 }
+]

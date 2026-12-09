@@ -1,0 +1,52 @@
+{
+  "name": "designkit-mcp",
+  "version": "0.1.0",
+  "description": "A web design MCP server: OKLCH palettes, WCAG/APCA contrast, modular type and spacing scales, responsive grids, design tokens, and HTML style-guide specimens.",
+  "type": "module",
+  "license": "MIT",
+  "bin": {
+    "designkit-mcp": "dist/index.js",
+    "designkit": "dist/cli.js"
+  },
+  "main": "dist/index.js",
+  "types": "dist/index.d.ts",
+  "files": [
+    "dist",
+    "README.md",
+    "LICENSE"
+  ],
+  "engines": {
+    "node": ">=18"
+  },
+  "keywords": [
+    "mcp",
+    "model-context-protocol",
+    "design-system",
+    "design-tokens",
+    "oklch",
+    "wcag",
+    "apca",
+    "typography",
+    "accessibility"
+  ],
+  "scripts": {
+    "build": "tsc -p tsconfig.json",
+    "typecheck": "tsc -p tsconfig.json --noEmit",
+    "test": "vitest run",
+    "test:watch": "vitest",
+    "smoke": "node scripts/smoke.mjs",
+    "prepublishOnly": "npm run typecheck && npm test && npm run build",
+    "site": "esbuild src/browser.ts --bundle --format=iife --global-name=designkit --minify --outfile=site/designkit.js",
+    "prebuild": "node scripts/build-site.mjs"
+  },
+  "dependencies": {
+    "@modelcontextprotocol/sdk": "^1.32.2",
+    "zod": "^4.6.7"
+  },
+  "devDependencies": {
+    "@types/node": "^24.10.1",
+    "typescript": "^5.9.3",
+    "vitest": "^3.2.4",
+    "esbuild": "^0.28.2"
+  }
+}

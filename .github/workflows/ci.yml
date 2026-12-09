@@ -1,0 +1,66 @@
+name: CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  test:
+    name: Node ${{ matrix.node }} on ${{ matrix.os }}
+    runs-on: ${{ matrix.os }}
+    strategy:
+      fail-fast: false
+      matrix:
+        os: [ubuntu-latest, windows-latest, macos-latest]
+        node: [20, 22, 24]
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: ${{ matrix.node }}
+          cache: npm
+
+      - name: Install
+        run: npm ci
+
+      - name: Typecheck
+        run: npm run typecheck
+
+      - name: Test
+        run: npm test
+
+      - name: Build
+        run: npm run build
+
+      - name: Protocol smoke test
+        run: npm run smoke
+
+      - name: Site bundle
+        run: npm run site
+
+  a11y-fixture:
+    name: Contrast fixture
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+      - run: npm ci
+      - run: npm run build
+      - name: Generated theme passes AAA
+        run: node dist/cli.js palette --seed "#0f766e" --enforce AAA --json > palette.json
+      - name: Bad pairs fail the build
+        run: |
+          set +e
+          node dist/cli.js audit --input examples/a11y-failing.json --target 4.5
+          code=$?
+          set -e
+          if [ "$code" -eq 0 ]; then echo "expected a non-zero exit"; exit 1; fi
