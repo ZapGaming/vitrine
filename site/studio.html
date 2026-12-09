@@ -67,8 +67,11 @@
   .brand-row { display: flex; align-items: center; gap: 10px; padding: 2px 4px 8px; }
   .brand-mark { width: 26px; height: 26px; border-radius: 50%; background: conic-gradient(from 210deg, #ffb27a, #ff7a59, #8fd0ff, #ffb27a); animation: spin 16s linear infinite; }
   @keyframes spin { to { transform: rotate(1turn); } }
-  .brand-row strong { font-family: var(--serif); font-size: 1.25rem; font-weight: 400; letter-spacing: -.01em; }
-  .brand-row span { margin-left: auto; font-size: .7rem; letter-spacing: .14em; text-transform: uppercase; color: var(--faint); }
+  .brand-link { display: flex; align-items: center; gap: 10px; color: inherit; text-decoration: none; }
+  .brand-link strong { font-family: var(--serif); font-size: 1.25rem; font-weight: 400; letter-spacing: -.01em; }
+  .studio-tag { font-size: .7rem; letter-spacing: .14em; text-transform: uppercase; color: var(--faint); }
+  .examples-link { margin-left: auto; font-size: .76rem; color: var(--muted); text-decoration: none; border-bottom: 1px solid transparent; }
+  .examples-link:hover { color: var(--ink); border-color: currentColor; }
 
   .group { padding: 14px; border-radius: 16px; border: 1px solid var(--line); background: var(--panel); }
   .group h2 { font-size: .68rem; letter-spacing: .16em; text-transform: uppercase; color: var(--faint); margin: 0 0 12px; font-weight: 600; }
@@ -171,9 +174,12 @@
 <div class="app">
   <aside class="rail">
     <div class="brand-row">
-      <span class="brand-mark" aria-hidden="true"></span>
-      <strong>Vitrine</strong>
-      <span>studio</span>
+      <a class="brand-link" href="index.html" title="Back to vitrine">
+        <span class="brand-mark" aria-hidden="true"></span>
+        <strong>Vitrine</strong>
+      </a>
+      <span class="studio-tag">studio</span>
+      <a class="examples-link" href="index.html#examples">examples</a>
     </div>
 
     <section class="group">
