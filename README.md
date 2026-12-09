@@ -1,5 +1,7 @@
 # designkit-mcp
 
+**Live demo: https://zapgaming.github.io/designkit-mcp/**
+
 A web design toolkit as an MCP server — plus a CLI that runs the same engine in your terminal and CI.
 
 Colour is generated in **OKLCH**, contrast is measured with **WCAG 2.2 and APCA**, and every palette ships with the proof: a semantic theme whose text roles are *pushed until they pass*, not eyeballed. Type, spacing and grid come out as fluid CSS, and the whole system renders as one self-contained HTML style guide.

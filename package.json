@@ -37,7 +37,7 @@
     "smoke": "node scripts/smoke.mjs",
     "prepublishOnly": "npm run typecheck && npm test && npm run build",
     "site": "esbuild src/browser.ts --bundle --format=iife --global-name=designkit --minify --outfile=site/designkit.js",
-    "prebuild": "node scripts/build-site.mjs"
+    "pages": "npm run build && npm run site && node dist/cli.js specimen --seed \"#2563eb\" --title \"Ledger — Design System\" --out site/specimen.html"
   },
   "dependencies": {
     "@modelcontextprotocol/sdk": "^1.32.2",

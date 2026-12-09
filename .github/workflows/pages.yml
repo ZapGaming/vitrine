@@ -31,13 +31,9 @@ jobs:
           cache: npm
 
       - run: npm ci
-      - run: npm run build
 
-      - name: Rebuild the browser bundle from source
-        run: npm run site
-
-      - name: Regenerate the specimen page
-        run: node dist/cli.js specimen --seed "#2563eb" --title "Ledger — Design System" --out site/specimen.html
+      - name: Build the engine, the browser bundle and the specimen
+        run: npm run pages
 
       - uses: actions/configure-pages@v5
       - uses: actions/upload-pages-artifact@v3
