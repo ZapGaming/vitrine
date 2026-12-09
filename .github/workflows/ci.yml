@@ -38,14 +38,14 @@ jobs:
       - name: Build
         run: npm run build
 
-      - name: Protocol smoke test
+      - name: CLI smoke test
         run: npm run smoke
 
       - name: Site bundle
         run: npm run site
 
   a11y-fixture:
-    name: Contrast fixture
+    name: Contrast gate
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4

@@ -3,516 +3,440 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>designkit-mcp — web design tokens, computed not guessed</title>
-<meta name="description" content="An MCP server and CLI for web design: OKLCH palettes, WCAG 2.2 and APCA contrast, fluid type and spacing scales, responsive grids, design tokens and HTML style guides.">
-<link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><rect width='100' height='100' rx='24' fill='%232563eb'/><circle cx='50' cy='50' r='20' fill='%23fff'/></svg>">
+<title>Vitrine — a website builder for glass and light</title>
+<meta name="description" content="Vitrine builds whole sites from one seed colour: frosted glass, soft curves, hand-drawn marks and motion that gives way. Open the studio, pick a mood, export a single HTML file.">
+<link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><defs><linearGradient id='g' x1='0' y1='0' x2='1' y2='1'><stop offset='0' stop-color='%23ffb27a'/><stop offset='1' stop-color='%238fd0ff'/></linearGradient></defs><rect width='100' height='100' rx='28' fill='%23100e10'/><circle cx='42' cy='40' r='20' fill='url(%23g)' opacity='.95'/><rect x='26' y='52' width='48' height='26' rx='12' fill='%23fff' opacity='.18'/></svg>">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Instrument+Serif:ital@0;1&family=Inter:wght@300;400;500;600&display=swap" rel="stylesheet">
+<script>document.documentElement.className += " js";</script>
 <style>
   *, *::before, *::after { box-sizing: border-box; }
   :root {
-    --bg: #0a0a0b;
-    --bg-soft: #101012;
-    --panel: #16161a;
-    --panel-2: #1d1d22;
-    --line: #2a2a31;
-    --line-soft: #202027;
-    --fg: #f4f4f6;
-    --fg-dim: #a0a0ab;
-    --fg-faint: #6d6d79;
-    --accent: #5b8cff;
-    --accent-2: #a78bfa;
-    --ok: #4ade80;
-    --bad: #f87171;
-    --mono: ui-monospace, "SF Mono", "Cascadia Code", "JetBrains Mono", Menlo, monospace;
-    --sans: ui-sans-serif, system-ui, -apple-system, "Segoe UI", Roboto, Inter, sans-serif;
-    --max: 1180px;
+    --bg: #0a090b;
+    --ink: #f7f4f1;
+    --muted: #a89f9b;
+    --faint: #948c89;
+    --line: rgb(255 255 255 / .11);
+    --line-soft: rgb(255 255 255 / .06);
+    --accent: #ffb27a;
+    --accent-2: #8fd0ff;
+    --r-xl: 44px;
+    --r-lg: 32px;
+    --r-md: 22px;
+    --serif: "Instrument Serif", ui-serif, Georgia, serif;
+    --sans: Inter, ui-sans-serif, system-ui, -apple-system, "Segoe UI", sans-serif;
+    --ease: cubic-bezier(.2,.7,.2,1);
   }
-  html { scroll-behavior: smooth; scroll-padding-top: 80px; -webkit-text-size-adjust: 100%; }
+  html { scroll-behavior: smooth; scroll-padding-top: 96px; -webkit-text-size-adjust: 100%; }
   body {
-    margin: 0; background: var(--bg); color: var(--fg); font-family: var(--sans);
-    font-size: 16px; line-height: 1.65; -webkit-font-smoothing: antialiased;
+    margin: 0; background: var(--bg); color: var(--ink); font-family: var(--sans);
+    font-size: clamp(15.5px, 1vw, 17px); font-weight: 300; line-height: 1.62;
+    -webkit-font-smoothing: antialiased; overflow-x: hidden;
   }
-  a { color: var(--accent); text-decoration: none; }
-  a:hover { text-decoration: underline; }
-  code, pre, kbd { font-family: var(--mono); font-size: 0.875em; }
-  .wrap { max-width: var(--max); margin: 0 auto; padding: 0 clamp(16px, 4vw, 32px); }
+  h1, h2, .serif { font-family: var(--serif); font-weight: 400; letter-spacing: -.015em; line-height: 1; }
+  a { color: inherit; text-decoration: none; }
+  .wrap { width: min(1240px, 100% - clamp(24px, 5vw, 72px)); margin-inline: auto; }
+
+  /* atmosphere */
+  .atmosphere { position: fixed; inset: 0; z-index: -1; overflow: hidden; pointer-events: none; }
+  .atmosphere::before {
+    content: ""; position: absolute; inset: -25%;
+    background:
+      radial-gradient(34% 30% at 16% 10%, rgb(255 178 122 / .34), transparent 62%),
+      radial-gradient(30% 34% at 84% 22%, rgb(143 208 255 / .22), transparent 64%),
+      radial-gradient(28% 26% at 62% 88%, rgb(255 122 89 / .2), transparent 66%),
+      radial-gradient(120% 80% at 50% 0%, transparent 30%, rgb(0 0 0 / .8) 100%);
+    filter: blur(36px) saturate(130%);
+    animation: drift 46s ease-in-out infinite alternate;
+  }
+  .atmosphere::after {
+    content: ""; position: absolute; inset: 0; opacity: .055; mix-blend-mode: overlay;
+    background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='160' height='160'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.8' numOctaves='3'/%3E%3C/filter%3E%3Crect width='160' height='160' filter='url(%23n)'/%3E%3C/svg%3E");
+  }
+  @keyframes drift {
+    50% { transform: translate3d(2%, 1.5%, 0) scale(1.07) rotate(.8deg); }
+  }
+  .grain-line { position: fixed; inset: 0; z-index: -1; pointer-events: none; opacity: .5;
+    background-image: linear-gradient(90deg, var(--line-soft) 1px, transparent 1px);
+    background-size: min(20vw, 240px) 100%; mask: linear-gradient(180deg, #000, transparent 80%);
+    -webkit-mask: linear-gradient(180deg, #000, transparent 80%);
+  }
+
+  .glass {
+    position: relative;
+    background: linear-gradient(152deg, rgb(255 255 255 / .12), rgb(255 255 255 / .028) 48%, rgb(255 255 255 / .07));
+    backdrop-filter: blur(26px) saturate(150%);
+    -webkit-backdrop-filter: blur(26px) saturate(150%);
+    border: 1px solid var(--line);
+    box-shadow: 0 40px 100px -60px rgb(0 0 0 / .9), inset 0 1px 0 rgb(255 255 255 / .22);
+  }
 
   /* nav */
-  nav.top {
-    position: sticky; top: 0; z-index: 50; backdrop-filter: blur(14px);
-    background: color-mix(in srgb, var(--bg) 82%, transparent);
-    border-bottom: 1px solid var(--line-soft);
+  nav { position: sticky; top: 0; z-index: 60; padding: 16px 0; }
+  .nav-inner {
+    display: flex; align-items: center; gap: 22px; padding: 9px 10px 9px 20px;
+    border-radius: 999px;
   }
-  nav.top .inner { display: flex; align-items: center; gap: 24px; height: 60px; }
-  .mark { display: flex; align-items: center; gap: 10px; font-weight: 650; letter-spacing: -0.02em; color: var(--fg); }
-  .mark:hover { text-decoration: none; }
-  .logo { width: 26px; height: 26px; border-radius: 8px; background: linear-gradient(135deg, var(--accent), var(--accent-2)); position: relative; }
-  .logo::after { content: ""; position: absolute; inset: 7px; border-radius: 50%; background: #0a0a0b; }
-  nav.top .links { display: flex; gap: 22px; margin-left: auto; font-size: 14px; }
-  nav.top .links a { color: var(--fg-dim); }
-  nav.top .links a:hover { color: var(--fg); text-decoration: none; }
-  @media (max-width: 720px) { nav.top .links { display: none; } }
+  .mark { display: flex; align-items: center; gap: 10px; font-family: var(--serif); font-size: 1.28rem; }
+  .mark-orb { width: 24px; height: 24px; border-radius: 50%; background: conic-gradient(from 200deg, #ffb27a, #ff7a59, #8fd0ff, #ffb27a); animation: spin 18s linear infinite; box-shadow: 0 0 22px -6px #ffb27a; }
+  @keyframes spin { to { transform: rotate(1turn); } }
+  .nav-links { display: flex; gap: 26px; margin-left: auto; font-size: .88rem; color: var(--muted); }
+  .nav-links a { position: relative; padding: 3px 0; }
+  .nav-links a::after { content: ""; position: absolute; left: 0; right: 0; bottom: 0; height: 1px; background: currentColor; transform: scaleX(0); transform-origin: left; transition: transform .45s var(--ease); }
+  .nav-links a:hover { color: var(--ink); }
+  .nav-links a:hover::after { transform: scaleX(1); }
+  .pill-btn {
+    display: inline-flex; align-items: center; gap: 8px; padding: 9px 16px; border-radius: 999px;
+    font-size: .84rem; font-weight: 500; background: linear-gradient(160deg, #ffd6ba, #ff9d63); color: #26150c;
+    border: 1px solid transparent; box-shadow: 0 16px 34px -20px rgb(255 157 99 / .9); cursor: pointer;
+    transition: transform .45s var(--ease), box-shadow .45s var(--ease);
+  }
+  .pill-btn:hover { transform: translateY(-2px); box-shadow: 0 22px 44px -22px rgb(255 157 99 / 1); }
+  .pill-btn.ghost { background: rgb(255 255 255 / .06); color: var(--ink); border-color: var(--line); box-shadow: none; }
+  .pill-btn.ghost:hover { background: rgb(255 255 255 / .1); }
 
   /* hero */
-  header.hero { padding: clamp(56px, 10vw, 120px) 0 clamp(32px, 6vw, 64px); position: relative; overflow: hidden; }
-  header.hero::before {
-    content: ""; position: absolute; z-index: -1;
-    width: 900px; height: 900px; left: 50%; top: -520px; transform: translateX(-50%);
-    background: radial-gradient(circle, rgba(91,140,255,0.16), transparent 62%);
-    pointer-events: none;
-  }
-  .pill {
-    display: inline-flex; align-items: center; gap: 8px; font-size: 12.5px; color: var(--fg-dim);
-    border: 1px solid var(--line); background: var(--bg-soft); padding: 5px 12px; border-radius: 999px;
-    letter-spacing: 0.01em; margin-bottom: 22px;
-  }
-  .dot { width: 6px; height: 6px; border-radius: 50%; background: var(--ok); box-shadow: 0 0 8px var(--ok); }
-  h1 {
-    font-size: clamp(2.4rem, 6.4vw, 4.3rem); line-height: 0.99; letter-spacing: -0.035em;
-    margin: 0 0 20px; font-weight: 700; max-width: 20ch;
-  }
-  h1 .grad {
-    background: linear-gradient(100deg, var(--accent) 10%, var(--accent-2) 55%, #f0abfc 92%);
-    -webkit-background-clip: text; background-clip: text; color: transparent;
-  }
-  .sub { font-size: clamp(1.02rem, 1.7vw, 1.22rem); color: var(--fg-dim); max-width: 62ch; margin: 0 0 32px; }
-  .cta { display: flex; flex-wrap: wrap; gap: 12px; align-items: center; }
+  header.hero { padding: clamp(36px, 6vw, 76px) 0 clamp(40px, 7vw, 92px); }
+  .hero-grid { display: grid; grid-template-columns: 1.02fr .98fr; gap: clamp(24px, 4vw, 56px); align-items: center; }
+  .eyebrow { display: inline-flex; align-items: center; gap: 9px; font-size: .7rem; letter-spacing: .2em; text-transform: uppercase; color: var(--faint); margin: 0 0 20px; }
+  .eyebrow i { width: 7px; height: 7px; border-radius: 50%; background: var(--accent); box-shadow: 0 0 0 4px rgb(255 178 122 / .18); animation: pulse 3.6s ease-in-out infinite; }
+  @keyframes pulse { 50% { box-shadow: 0 0 0 10px rgb(255 178 122 / .04); } }
+  h1 { font-size: clamp(3rem, 7vw, 5.5rem); margin: 0 0 24px; }
+  h1 .ink { display: block; background: linear-gradient(96deg, #fff 10%, #ffd6ba 48%, #8fd0ff 96%); -webkit-background-clip: text; background-clip: text; color: transparent; }
+  h1 .italic { display: block; font-style: italic; font-size: .72em; color: #e9cfc0; position: relative; width: fit-content; }
+  h1 .italic svg { position: absolute; left: 2%; right: 4%; bottom: -16px; width: 94%; color: #ff9d63; }
+  h1 .italic path { stroke-dasharray: 420; stroke-dashoffset: 420; animation: draw 1.6s var(--ease) .6s forwards; }
+  @keyframes draw { to { stroke-dashoffset: 0; } }
+  .lede { color: var(--muted); max-width: 48ch; margin: 0 0 30px; font-size: 1.03rem; }
+  .hero-cta { display: flex; flex-wrap: wrap; gap: 12px; align-items: center; }
+  .hero-note { margin: 26px 0 0; font-size: .76rem; color: var(--faint); letter-spacing: .04em; }
+  .hero-note code { font-family: ui-monospace, Menlo, monospace; color: var(--muted); background: rgb(255 255 255 / .05); border: 1px solid var(--line-soft); padding: 2px 7px; border-radius: 6px; }
 
-  /* install box */
-  .install {
-    display: flex; align-items: center; gap: 12px; border: 1px solid var(--line); background: var(--panel);
-    border-radius: 10px; padding: 10px 12px 10px 16px; font-family: var(--mono); font-size: 14px; color: var(--fg);
+  /* specimen stack */
+  .specimen { position: relative; aspect-ratio: 1 / .92; }
+  .frame {
+    position: absolute; overflow: hidden; border-radius: var(--r-lg);
+    background: #111; transition: transform .7s var(--ease), box-shadow .7s var(--ease);
+    will-change: transform;
   }
-  .install .dollar { color: var(--fg-faint); }
-  .install button {
-    margin-left: auto; border: 1px solid var(--line); background: var(--panel-2); color: var(--fg-dim);
-    border-radius: 7px; padding: 5px 10px; font-size: 12px; cursor: pointer; font-family: var(--sans);
+  .frame iframe { width: 1440px; height: 1160px; border: 0; transform: scale(var(--s, .29)); transform-origin: top left; pointer-events: none; display: block; }
+  .frame-1 { inset: 4% 16% 30% 0; transform: rotate(-5.5deg); z-index: 3; }
+  .frame-2 { inset: 20% 2% 16% 24%; transform: rotate(4.5deg); z-index: 2; }
+  .frame-3 { inset: 50% 28% 2% 6%; transform: rotate(-2deg); z-index: 1; opacity: .82; }
+  .frame:hover { transform: rotate(0) translateY(-6px) scale(1.02); z-index: 9; }
+  .frame::after {
+    content: ""; position: absolute; inset: 0; pointer-events: none; border-radius: inherit;
+    background: linear-gradient(150deg, rgb(255 255 255 / .22), transparent 36%, transparent 70%, rgb(255 255 255 / .1));
+    mix-blend-mode: screen;
   }
-  .install button:hover { color: var(--fg); border-color: #3a3a44; }
-  .btn {
-    display: inline-flex; align-items: center; gap: 8px; padding: 11px 18px; border-radius: 9px;
-    font-size: 14.5px; font-weight: 550; border: 1px solid transparent; cursor: pointer; font-family: var(--sans);
+  .frame-label {
+    position: absolute; left: 14px; bottom: 12px; z-index: 4; font-size: .62rem; letter-spacing: .16em;
+    text-transform: uppercase; color: rgb(255 255 255 / .78); background: rgb(0 0 0 / .38);
+    border: 1px solid rgb(255 255 255 / .16); border-radius: 99px; padding: 4px 10px; backdrop-filter: blur(8px);
   }
-  .btn.primary { background: var(--fg); color: #0a0a0b; }
-  .btn.primary:hover { background: #fff; text-decoration: none; }
-  .btn.ghost { border-color: var(--line); color: var(--fg); background: transparent; }
-  .btn.ghost:hover { border-color: #3d3d48; text-decoration: none; }
+  .chip-float {
+    position: absolute; z-index: 5; right: 2%; top: 6%; padding: 8px 13px; border-radius: 99px;
+    font-size: .64rem; letter-spacing: .14em; text-transform: uppercase; color: var(--muted);
+    animation: bob 8s ease-in-out infinite;
+  }
+  @keyframes bob { 50% { transform: translateY(-8px); } }
+
+  /* marquee */
+  .marquee { border-top: 1px solid var(--line-soft); border-bottom: 1px solid var(--line-soft); padding: 15px 0; overflow: hidden; }
+  .track { display: flex; gap: 26px; width: max-content; animation: slide 40s linear infinite; }
+  .track span { font-family: var(--serif); font-size: clamp(1.05rem, 2vw, 1.5rem); color: rgb(255 255 255 / .58); white-space: nowrap; }
+  .track em { color: var(--accent); align-self: center; font-style: normal; }
+  .marquee:hover .track { animation-play-state: paused; }
+  @keyframes slide { to { transform: translateX(-50%); } }
 
   /* sections */
-  section { padding: clamp(40px, 7vw, 72px) 0; border-top: 1px solid var(--line-soft); }
-  .eyebrow { text-transform: uppercase; letter-spacing: 0.16em; font-size: 11.5px; color: var(--fg-faint); margin: 0 0 12px; font-weight: 600; }
-  h2 { font-size: clamp(1.5rem, 3.2vw, 2.1rem); letter-spacing: -0.025em; margin: 0 0 12px; line-height: 1.15; }
-  .lede { color: var(--fg-dim); max-width: 68ch; margin: 0 0 32px; }
+  section { padding: clamp(52px, 8vw, 112px) 0; }
+  .head { max-width: 66ch; margin-bottom: clamp(26px, 4vw, 48px); }
+  h2 { font-size: clamp(1.9rem, 4.2vw, 3.1rem); margin: 0 0 14px; }
+  .head p { color: var(--muted); margin: 0; max-width: 56ch; }
 
-  /* playground */
-  .play {
-    border: 1px solid var(--line); border-radius: 16px; background: linear-gradient(180deg, var(--panel), var(--bg-soft));
-    overflow: hidden; box-shadow: 0 30px 80px -50px rgba(0,0,0,0.9);
-  }
-  .play-bar {
-    display: flex; flex-wrap: wrap; gap: 14px; align-items: center; padding: 14px 18px;
-    border-bottom: 1px solid var(--line); background: var(--panel-2);
-  }
-  .field { display: flex; align-items: center; gap: 8px; font-size: 13px; color: var(--fg-dim); }
-  .field input[type="color"] {
-    width: 30px; height: 30px; border: 1px solid var(--line); border-radius: 7px; background: none;
-    padding: 2px; cursor: pointer;
-  }
-  .field input[type="text"], .field select {
-    background: var(--bg); border: 1px solid var(--line); color: var(--fg); border-radius: 7px;
-    padding: 6px 9px; font-family: var(--mono); font-size: 12.5px;
-  }
-  .field select { font-family: var(--sans); }
-  .field input[type="text"] { width: 96px; }
-  .seg { display: inline-flex; border: 1px solid var(--line); border-radius: 7px; overflow: hidden; }
-  .seg button {
-    background: var(--bg); border: 0; color: var(--fg-dim); padding: 6px 11px; font-size: 12.5px;
-    cursor: pointer; font-family: var(--sans);
-  }
-  .seg button[aria-pressed="true"] { background: var(--panel-2); color: var(--fg); }
-  .play-body { padding: 20px; display: grid; gap: 24px; }
+  .steps { display: grid; grid-template-columns: repeat(3, 1fr); gap: 14px; }
+  .step { padding: 24px; border-radius: var(--r-lg); }
+  .step .num { font-family: var(--serif); font-size: 2.2rem; color: #ffcda8; line-height: 1; }
+  .step h3 { margin: 14px 0 6px; font-size: 1.02rem; font-weight: 500; letter-spacing: -.01em; }
+  .step p { margin: 0; color: var(--muted); font-size: .92rem; }
+  .step .swatch-strip { display: flex; gap: 3px; margin-top: 16px; }
+  .step .swatch-strip i { flex: 1; height: 18px; border-radius: 4px; }
 
-  .ramp-head { display: flex; align-items: baseline; gap: 10px; margin-bottom: 8px; }
-  .ramp-head h3 { font-size: 13px; margin: 0; font-weight: 600; letter-spacing: 0.01em; }
-  .ramp-head span { font-family: var(--mono); font-size: 11px; color: var(--fg-faint); }
-  .ramp-row { display: grid; grid-template-columns: repeat(11, minmax(0,1fr)); gap: 3px; }
-  .sw {
-    aspect-ratio: 1/1.25; border-radius: 6px; display: flex; flex-direction: column; justify-content: space-between;
-    padding: 6px 5px; font-family: var(--mono); font-size: 9.5px; line-height: 1.3; letter-spacing: -0.02em;
-    transition: transform .12s ease;
+  /* gallery */
+  .gallery { display: grid; grid-template-columns: repeat(3, 1fr); gap: 16px; }
+  .shot { border-radius: var(--r-md); overflow: hidden; position: relative; transition: transform .6s var(--ease), box-shadow .6s var(--ease); }
+  .shot:hover { transform: translateY(-6px); box-shadow: 0 48px 90px -60px #000; }
+  .shot-window { aspect-ratio: 4/3.2; overflow: hidden; position: relative; background: #111; }
+  .shot-window iframe { width: 1440px; height: 1160px; border: 0; transform: scale(.245); transform-origin: top left; pointer-events: none; }
+  .shot-window::after { content: ""; position: absolute; inset: 0; background: linear-gradient(180deg, transparent 60%, rgb(0 0 0 / .5)); }
+  .shot-meta { display: flex; align-items: center; justify-content: space-between; padding: 12px 16px; border-top: 1px solid var(--line-soft); background: rgb(255 255 255 / .03); font-size: .8rem; }
+  .shot-meta b { font-weight: 500; }
+  .shot-meta span { color: var(--faint); font-size: .7rem; letter-spacing: .1em; text-transform: uppercase; }
+
+  /* terminal / cli */
+  .split { display: grid; grid-template-columns: .95fr 1.05fr; gap: clamp(20px, 4vw, 48px); align-items: center; }
+  .term { border-radius: var(--r-md); overflow: hidden; }
+  .term-bar { display: flex; gap: 6px; padding: 12px 14px; border-bottom: 1px solid var(--line-soft); }
+  .term-bar i { width: 10px; height: 10px; border-radius: 50%; background: rgb(255 255 255 / .16); }
+  .term-bar i:nth-child(1) { background: #ff7a59; }
+  .term-bar i:nth-child(2) { background: #ffc46b; }
+  .term-bar i:nth-child(3) { background: #7ad9a5; }
+  pre { margin: 0; padding: 16px 18px; overflow-x: auto; font-family: ui-monospace, "Cascadia Code", Menlo, monospace; font-size: .78rem; line-height: 1.72; color: #d8d2ce; }
+  pre .c { color: #6d6663; }
+  pre .s { color: #ffcda8; }
+  pre .k { color: #8fd0ff; }
+  pre .f { color: #a8e6a1; }
+
+  .features { display: grid; grid-template-columns: repeat(4, 1fr); gap: 12px; margin-top: 22px; }
+  .feature { padding: 16px; border-radius: 16px; border: 1px solid var(--line-soft); background: rgb(255 255 255 / .025); }
+  .feature b { display: block; font-size: .86rem; font-weight: 500; margin-bottom: 3px; }
+  .feature span { font-size: .78rem; color: var(--faint); }
+
+  /* quote */
+  .quote { padding: clamp(28px, 5vw, 60px); border-radius: var(--r-xl); position: relative; overflow: hidden; }
+  .quote p { font-family: var(--serif); font-size: clamp(1.4rem, 3vw, 2.3rem); line-height: 1.16; margin: 0 0 22px; max-width: 30ch; }
+  .quote footer { display: flex; align-items: center; gap: 11px; font-size: .86rem; }
+  .quote footer small { display: block; color: var(--muted); font-size: .76rem; }
+  .ava { width: 36px; height: 36px; border-radius: 50%; background: conic-gradient(from 40deg, #ffb27a, #ff7a59, #8fd0ff); box-shadow: inset 0 1px 2px rgb(255 255 255 / .5); }
+  .scrawl-circle { position: absolute; right: -3%; top: 6%; width: 40%; color: rgb(255 157 99 / .5); }
+
+  /* final cta */
+  .final { text-align: center; padding: clamp(32px, 6vw, 76px); border-radius: var(--r-xl); position: relative; overflow: hidden; }
+  .final h2 { font-size: clamp(2rem, 4.6vw, 3.4rem); margin-bottom: 14px; }
+  .final p { color: var(--muted); margin: 0 auto 26px; max-width: 42ch; }
+  .final .glow { position: absolute; inset: -40%; z-index: -1; background: radial-gradient(circle at 50% 40%, rgb(255 157 99 / .32), transparent 60%); filter: blur(30px); animation: breathe 12s ease-in-out infinite; }
+  @keyframes breathe { 50% { transform: scale(1.12); opacity: .85; } }
+
+  footer.site { border-top: 1px solid var(--line-soft); padding: 30px 0 54px; color: var(--faint); font-size: .82rem; }
+  .foot { display: flex; flex-wrap: wrap; gap: 14px; justify-content: space-between; align-items: center; }
+  .foot a { color: var(--muted); }
+  .foot a:hover { color: var(--ink); }
+
+  .js .reveal { opacity: 0; transform: translateY(20px); transition: opacity 1s var(--ease), transform 1s var(--ease); transition-delay: var(--d, 0ms); }
+  .js .reveal.in { opacity: 1; transform: none; }
+
+  @media (max-width: 1000px) {
+    .hero-grid { grid-template-columns: 1fr; }
+    .specimen { order: -1; aspect-ratio: 1/.8; }
+    .steps, .features, .gallery { grid-template-columns: 1fr; }
+    .split { grid-template-columns: 1fr; }
+    .nav-links { display: none; }
   }
-  .sw:hover { transform: translateY(-2px); }
-  .sw .n { opacity: .65; }
-  @media (max-width: 720px) { .ramp-row { grid-template-columns: repeat(6, minmax(0,1fr)); } }
-
-  .roles { display: grid; grid-template-columns: repeat(auto-fill, minmax(190px,1fr)); gap: 8px; }
-  .role {
-    display: flex; align-items: center; gap: 10px; padding: 9px 11px; border: 1px solid var(--line);
-    border-radius: 9px; background: var(--panel); font-size: 12px; min-width: 0;
+  @media (prefers-reduced-motion: reduce) {
+    *, *::before, *::after { animation-duration: .001ms !important; animation-iteration-count: 1 !important; transition-duration: .001ms !important; }
+    .js .reveal { opacity: 1; transform: none; }
+    html { scroll-behavior: auto; }
   }
-  .role .chip { width: 30px; height: 30px; border-radius: 7px; flex: none; display: grid; place-items: center; font-weight: 700; font-size: 12px; border: 1px solid rgba(255,255,255,.09); }
-  .role .meta { min-width: 0; display: flex; flex-direction: column; line-height: 1.35; }
-  .role .meta b { font-weight: 550; font-size: 12px; }
-  .role .meta code { font-size: 10px; color: var(--fg-faint); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
-
-  table.audit { width: 100%; border-collapse: collapse; font-size: 12.5px; }
-  table.audit th { text-align: left; font-size: 10.5px; text-transform: uppercase; letter-spacing: .09em; color: var(--fg-faint); font-weight: 600; padding: 0 10px 8px; }
-  table.audit td { padding: 7px 10px; border-top: 1px solid var(--line-soft); }
-  table.audit .mono { font-family: var(--mono); font-size: 11.5px; color: var(--fg-dim); }
-  .verdict { font-size: 10.5px; font-weight: 650; padding: 2px 8px; border-radius: 999px; letter-spacing: .02em; }
-  .verdict.ok { background: rgba(74,222,128,.14); color: var(--ok); }
-  .verdict.bad { background: rgba(248,113,113,.14); color: var(--bad); }
-  .swatch-inline { display: inline-grid; place-items: center; width: 34px; height: 22px; border-radius: 5px; font-size: 11px; font-weight: 700; border: 1px solid rgba(255,255,255,.09); }
-
-  /* feature grid */
-  .cards { display: grid; grid-template-columns: repeat(auto-fit, minmax(258px,1fr)); gap: 14px; }
-  .card {
-    border: 1px solid var(--line); border-radius: 12px; padding: 18px; background: var(--panel);
-    display: flex; flex-direction: column; gap: 6px;
-  }
-  .card h3 { margin: 0; font-size: 14.5px; letter-spacing: -0.01em; }
-  .card p { margin: 0; color: var(--fg-dim); font-size: 13.5px; }
-  .card .k { font-family: var(--mono); font-size: 10.5px; color: var(--fg-faint); letter-spacing: .04em; }
-  .card.lead { border-color: #2f3550; background: linear-gradient(180deg, #14161f, var(--panel)); }
-
-  /* code blocks */
-  pre {
-    background: var(--bg-soft); border: 1px solid var(--line); border-radius: 10px; padding: 14px 16px;
-    overflow-x: auto; font-size: 12.5px; line-height: 1.6; margin: 0;
-  }
-  pre .c { color: var(--fg-faint); }
-  pre .s { color: #86e1a0; }
-  pre .k { color: #c4a7ff; }
-  pre .n { color: #7fb8ff; }
-
-  .split { display: grid; grid-template-columns: 1fr 1fr; gap: 20px; align-items: start; }
-  @media (max-width: 860px) { .split { grid-template-columns: 1fr; } }
-
-  /* tool list */
-  .tools { display: grid; gap: 0; border: 1px solid var(--line); border-radius: 12px; overflow: hidden; }
-  .tool { display: grid; grid-template-columns: 210px 1fr; gap: 16px; padding: 13px 16px; border-top: 1px solid var(--line-soft); background: var(--panel); }
-  .tool:first-child { border-top: 0; }
-  .tool code { color: var(--fg); font-size: 12.5px; }
-  .tool p { margin: 0; color: var(--fg-dim); font-size: 13px; }
-  @media (max-width: 700px) { .tool { grid-template-columns: 1fr; gap: 3px; } }
-
-  footer { border-top: 1px solid var(--line-soft); padding: 32px 0 56px; color: var(--fg-faint); font-size: 13px; }
-  footer .inner { display: flex; flex-wrap: wrap; gap: 16px; justify-content: space-between; }
-  .kbd { font-family: var(--mono); font-size: 11.5px; border: 1px solid var(--line); border-bottom-width: 2px; border-radius: 5px; padding: 1px 6px; color: var(--fg-dim); }
 </style>
 </head>
 <body>
+<div class="atmosphere" aria-hidden="true"></div>
+<div class="grain-line" aria-hidden="true"></div>
 
-<nav class="top">
-  <div class="wrap inner">
-    <a class="mark" href="#top"><span class="logo"></span>designkit-mcp</a>
-    <div class="links">
-      <a href="#playground">Playground</a>
-      <a href="#tools">Tools</a>
-      <a href="#cli">CLI</a>
-      <a href="#install">Install</a>
-      <a href="https://github.com/ZapGaming/designkit-mcp">GitHub</a>
+<nav>
+  <div class="wrap">
+    <div class="glass nav-inner">
+      <a class="mark" href="#top"><span class="mark-orb" aria-hidden="true"></span>Vitrine</a>
+      <div class="nav-links">
+        <a href="#examples">Examples</a>
+        <a href="#how">How it works</a>
+        <a href="#cli">CLI</a>
+        <a href="https://github.com/ZapGaming/vitrine">GitHub</a>
+      </div>
+      <a class="pill-btn" href="studio.html">Open the studio</a>
     </div>
   </div>
 </nav>
 
 <header class="hero" id="top">
-  <div class="wrap">
-    <span class="pill"><span class="dot"></span> MCP server · CLI · zero runtime dependencies</span>
-    <h1>Web design tokens, <span class="grad">computed not guessed</span>.</h1>
-    <p class="sub">
-      An MCP server for agents that design interfaces. OKLCH tonal ramps, WCAG 2.2 and APCA contrast
-      enforcement, fluid type and spacing scales, responsive grids — and a semantic theme that is
-      proven accessible before it reaches your CSS.
-    </p>
-    <div class="install">
-      <span class="dollar">$</span>
-      <span id="install-cmd">npx -y designkit-mcp</span>
-      <button id="copy-btn" type="button">Copy</button>
+  <div class="wrap hero-grid">
+    <div>
+      <p class="eyebrow"><i aria-hidden="true"></i>website builder · one file out</p>
+      <h1>
+        <span class="ink">Sites with the finish</span>
+        <span class="italic">of an object<svg viewBox="0 0 300 20" fill="none" aria-hidden="true"><path d="M4 14c48-8 96-11 145-10 50 1 100 5 147 10" stroke="currentColor" stroke-width="3.4" stroke-linecap="round"/></svg></span>
+      </h1>
+      <p class="lede">
+        Vitrine builds whole sites from a single seed colour — frosted glass, soft curves,
+        hand-drawn marks and motion that knows when to stop. Pick a mood, keep the HTML.
+      </p>
+      <div class="hero-cta">
+        <a class="pill-btn" href="studio.html">Open the studio</a>
+        <a class="pill-btn ghost" href="#examples">See four sites it made</a>
+      </div>
+      <p class="hero-note">or from a terminal — <code>npx vitrine build --seed "#c2703f" --mood dusk</code></p>
+    </div>
+
+    <div class="specimen reveal" aria-label="Live previews generated by Vitrine">
+      <div class="frame glass frame-1">
+        <iframe src="example-aurelia.html" title="Aurelia, generated in dawn" loading="lazy" sandbox="allow-scripts"></iframe>
+        <span class="frame-label">dawn · #4f6df5</span>
+      </div>
+      <div class="frame glass frame-2">
+        <iframe src="example.html" title="Ninefold, generated in dusk" loading="lazy" sandbox="allow-scripts"></iframe>
+        <span class="frame-label">dusk · #c2703f</span>
+      </div>
+      <div class="frame glass frame-3">
+        <iframe src="example-meridian.html" title="Meridian, generated in studio" loading="lazy" sandbox="allow-scripts"></iframe>
+      </div>
+      <span class="chip-float glass">live · not a screenshot</span>
     </div>
   </div>
 </header>
 
-<section id="playground">
+<div class="marquee" aria-hidden="true">
+  <div class="track">
+    <span>frosted glass</span><em>✦</em><span>drawn by hand</span><em>✦</em><span>curves over corners</span><em>✦</em><span>contrast enforced</span><em>✦</em><span>one seed colour</span><em>✦</em>
+    <span>frosted glass</span><em>✦</em><span>drawn by hand</span><em>✦</em><span>curves over corners</span><em>✦</em><span>contrast enforced</span><em>✦</em><span>one seed colour</span><em>✦</em>
+  </div>
+</div>
+
+<section id="how">
   <div class="wrap">
-    <p class="eyebrow">Live playground</p>
-    <h2>The real engine, running in this tab</h2>
-    <p class="lede">
-      Everything below is computed by the same code the MCP server ships — no screenshots, no
-      pre-baked swatches. Change the seed and watch the theme resolve and re-audit itself.
-    </p>
-
-    <div class="play">
-      <div class="play-bar">
-        <label class="field">Seed <input id="seed" type="color" value="#2563eb"></label>
-        <label class="field">Hex <input id="seed-hex" type="text" value="#2563eb" spellcheck="false"></label>
-        <label class="field">Harmony
-          <select id="scheme">
-            <option value="analogous">analogous</option>
-            <option value="monochrome">monochrome</option>
-            <option value="complementary">complementary</option>
-            <option value="split-complementary">split-complementary</option>
-            <option value="triadic">triadic</option>
-            <option value="tetradic">tetradic</option>
-          </select>
-        </label>
-        <label class="field">Mode
-          <span class="seg" id="mode">
-            <button type="button" data-mode="light" aria-pressed="true">light</button>
-            <button type="button" data-mode="dark" aria-pressed="false">dark</button>
-          </span>
-        </label>
-        <label class="field">Enforce
-          <select id="enforce">
-            <option value="AA" selected>AA</option>
-            <option value="AAA">AAA</option>
-            <option value="none">none</option>
-          </select>
-        </label>
-      </div>
-
-      <div class="play-body">
-        <div id="ramps"></div>
-        <div>
-          <div class="ramp-head"><h3>Semantic roles</h3><span id="mode-note">light mode · AA enforced</span></div>
-          <div class="roles" id="roles"></div>
-        </div>
-        <div>
-          <div class="ramp-head"><h3>Contrast audit</h3><span>WCAG 2.2 ratio · APCA Lc</span></div>
-          <table class="audit">
-            <thead><tr><th>Pair</th><th>Preview</th><th>WCAG</th><th>APCA</th><th>Verdict</th></tr></thead>
-            <tbody id="audit"></tbody>
-          </table>
-        </div>
-      </div>
+    <div class="head">
+      <p class="eyebrow"><i aria-hidden="true"></i>How it works</p>
+      <h2>Three decisions, then it's a website</h2>
+      <p>Every surface — glass tint, light, text, buttons — is mixed from your seed in OKLCH, so one hue re-tunes the whole page instead of breaking it.</p>
+    </div>
+    <div class="steps">
+      <article class="step glass reveal">
+        <div class="num">01</div>
+        <h3>Pick the seed</h3>
+        <p>One colour. It becomes an eleven-step ramp, gamut-mapped so nothing clips, and the page picks its glass tint and light from it.</p>
+        <div class="swatch-strip" id="sw-a" aria-hidden="true"></div>
+      </article>
+      <article class="step glass reveal" style="--d:90ms">
+        <div class="num">02</div>
+        <h3>Choose a mood</h3>
+        <p>Dusk, dawn, studio, mineral or noir — five atmospheres that move the light, the veil and how much the panels bend under your cursor.</p>
+        <div class="swatch-strip" id="sw-b" aria-hidden="true"></div>
+      </article>
+      <article class="step glass reveal" style="--d:180ms">
+        <div class="num">03</div>
+        <h3>Keep the file</h3>
+        <p>One self-contained HTML document. No framework, no build step, no external requests except an optional font. Upload it or email it.</p>
+        <div class="swatch-strip" id="sw-c" aria-hidden="true"></div>
+      </article>
     </div>
   </div>
 </section>
 
-<section id="tools">
+<section id="examples">
   <div class="wrap">
-    <p class="eyebrow">Surface</p>
-    <h2>Seven tools, one coherent system</h2>
-    <p class="lede">
-      An agent calls these in order — palette, scales, grid, export — and gets artifacts that agree with
-      each other because they come from one engine.
-    </p>
-    <div class="tools">
-      <div class="tool"><code>build_palette</code><p>Eleven-step OKLCH ramps per harmony hue plus a contrast-checked semantic theme for light or dark.</p></div>
-      <div class="tool"><code>audit_contrast</code><p>WCAG 2.2 and APCA per pair, with the smallest lightness change that makes it pass.</p></div>
-      <div class="tool"><code>build_type_scale</code><p>Modular scale with paired line-height and tracking, emitted as fluid <code>clamp()</code>.</p></div>
-      <div class="tool"><code>build_spacing_scale</code><p>Spacing ladder from a base unit, snapped to a pixel grid, as custom properties.</p></div>
-      <div class="tool"><code>build_layout_grid</code><p>Container, fluid gutters, per-breakpoint columns and span utilities.</p></div>
-      <div class="tool"><code>export_design_tokens</code><p>CSS, SCSS, W3C DTCG JSON, Tailwind v4 <code>@theme</code>, or a JS module — optionally written to disk.</p></div>
-      <div class="tool"><code>render_specimen</code><p>A self-contained HTML style guide with the audit baked into the page.</p></div>
+    <div class="head">
+      <p class="eyebrow"><i aria-hidden="true"></i>Examples</p>
+      <h2>Four seeds, four rooms</h2>
+      <p>Same generator, different brief. Open any of them — they are the real output, rendered live below.</p>
+    </div>
+    <div class="gallery">
+      <a class="shot glass reveal" href="example.html">
+        <div class="shot-window"><iframe src="example.html" title="Ninefold" loading="lazy" sandbox="allow-scripts"></iframe></div>
+        <div class="shot-meta"><b>Ninefold</b><span>dusk · terracotta</span></div>
+      </a>
+      <a class="shot glass reveal" style="--d:80ms" href="example-aurelia.html">
+        <div class="shot-window"><iframe src="example-aurelia.html" title="Aurelia" loading="lazy" sandbox="allow-scripts"></iframe></div>
+        <div class="shot-meta"><b>Aurelia</b><span>dawn · indigo</span></div>
+      </a>
+      <a class="shot glass reveal" style="--d:160ms" href="example-meridian.html">
+        <div class="shot-window"><iframe src="example-meridian.html" title="Meridian" loading="lazy" sandbox="allow-scripts"></iframe></div>
+        <div class="shot-meta"><b>Meridian</b><span>studio · teal</span></div>
+      </a>
+      <a class="shot glass reveal" style="--d:240ms" href="example-halcyon.html">
+        <div class="shot-window"><iframe src="example-halcyon.html" title="Halcyon" loading="lazy" sandbox="allow-scripts"></iframe></div>
+        <div class="shot-meta"><b>Halcyon</b><span>noir · magenta</span></div>
+      </a>
     </div>
   </div>
 </section>
 
 <section id="cli">
-  <div class="wrap">
-    <p class="eyebrow">Terminal &amp; CI</p>
-    <h2>The same engine, without an agent</h2>
-    <div class="split">
-      <div>
-        <pre><code><span class="c"># palette + semantic theme + audit</span>
-designkit palette --seed <span class="s">"#7c3aed"</span> --scheme triadic
-
-<span class="c"># the pairs you actually ship</span>
-designkit contrast \
-  --pair <span class="s">"#999999,#ffffff,body copy"</span> \
-  --pair <span class="s">"#111827,#ffffff,headings"</span>
-
-<span class="c"># every token format at once</span>
-designkit tokens --seed <span class="s">"#0f766e"</span> \
-  --format all --out tokens/
-
-<span class="c"># a style guide you can send someone</span>
-designkit specimen --seed <span class="s">"#2563eb"</span> \
-  --title <span class="s">"Ledger"</span> --out docs/design-system.html</code></pre>
-      </div>
-      <div>
-        <pre><code><span class="c"># fail the build when a pair drifts out of AA</span>
-<span class="n">$</span> designkit audit --input a11y.json --target 4.5
-
-# Contrast audit (6 pairs, target 4.5:1)
-1 of 6 pair(s) fail.
-
-### muted text on surface
-- WCAG: 3.42:1 — normal AA fail, large AA pass
-- APCA: Lc 58.9 (Lc60 body 16px needs |Lc| ≥ 60)
-- Fix: `#5c6070` → 4.51:1; darker by ΔE 6.1
-
-<span class="c">✗ 1 of 6 pair(s) below 4.5:1</span></code></pre>
+  <div class="wrap split">
+    <div>
+      <p class="eyebrow"><i aria-hidden="true"></i>Terminal</p>
+      <h2>Same builder, no browser</h2>
+      <p class="lede">The studio and the CLI share one engine. What you see in the preview is exactly what lands on disk.</p>
+      <div class="features">
+        <div class="feature"><b>OKLCH</b><span>perceptually even ramps</span></div>
+        <div class="feature"><b>WCAG 2.2</b><span>body text proven at 4.5:1</span></div>
+        <div class="feature"><b>0 deps</b><span>no runtime packages</span></div>
+        <div class="feature"><b>~28 KB</b><span>per finished page</span></div>
       </div>
     </div>
-  </div>
-</section>
+    <div class="term glass">
+      <div class="term-bar" aria-hidden="true"><i></i><i></i><i></i></div>
+<pre><span class="c"># one command, one finished site</span>
+<span class="k">$</span> vitrine build \
+    <span class="f">--brand</span> <span class="s">"Ninefold"</span> \
+    <span class="f">--tagline</span> <span class="s">"glass, light and slow motion"</span> \
+    <span class="f">--seed</span> <span class="s">"#c2703f"</span> \
+    <span class="f">--mood</span> dusk \
+    <span class="f">--out</span> site.html
 
-<section id="install">
-  <div class="wrap">
-    <p class="eyebrow">Install</p>
-    <h2>Drop it into any MCP client</h2>
-    <p class="lede">Node 18+. The server speaks stdio, so any client that reads an <code>mcpServers</code> block works.</p>
-    <div class="split">
-      <div>
-        <pre><code><span class="c">// claude_desktop_config.json · .cursor/mcp.json</span>
-{
-  <span class="s">"mcpServers"</span>: {
-    <span class="s">"designkit"</span>: {
-      <span class="s">"command"</span>: <span class="s">"npx"</span>,
-      <span class="s">"args"</span>: [<span class="s">"-y"</span>, <span class="s">"designkit-mcp"</span>]
-    }
-  }
-}</code></pre>
-      </div>
-      <div>
-        <pre><code><span class="c"># or run it straight from a clone</span>
-git clone https://github.com/<span class="n">you</span>/designkit-mcp
-cd designkit-mcp
-npm install &amp;&amp; npm run build
-node dist/index.js
+<span class="c">→ wrote site.html (28.5 KB, self-contained)</span>
 
-<span class="c"># prove the protocol works</span>
-npm run smoke</code></pre>
-      </div>
+<span class="c"># the palette behind it</span>
+<span class="k">$</span> vitrine palette <span class="f">--seed</span> <span class="s">"#c2703f"</span> <span class="f">--mode</span> dark
+
+<span class="c"># check any pair you did not take from the ramp</span>
+<span class="k">$</span> vitrine contrast <span class="f">--pair</span> <span class="s">"#a89f9b,#0a090b,caption"</span></pre>
     </div>
   </div>
 </section>
 
 <section>
   <div class="wrap">
-    <p class="eyebrow">Why the numbers hold</p>
-    <h2>Pinned to published data, not to itself</h2>
-    <div class="cards">
-      <div class="card lead">
-        <span class="k">OKLCH</span>
-        <h3>Perceptually even ramps</h3>
-        <p>Tone 500 of every hue is the same darkness, because the ramp uses a fixed perceptual lightness curve. Chroma drops per step until the colour fits sRGB, so hue survives instead of clipping.</p>
-      </div>
-      <div class="card">
-        <span class="k">WCAG 2.2</span>
-        <h3>21:1 is 21:1</h3>
-        <p>Black on white measures exactly 21:1; the classic <code>#767676</code> boundary passes 4.5:1 and <code>#777777</code> fails, as published.</p>
-      </div>
-      <div class="card">
-        <span class="k">APCA 0.1.9</span>
-        <h3>Readability, not just compliance</h3>
-        <p>Black on white is Lc 106.04 and white on black is Lc −107.88 in the test suite — the reference values from the APCA-W3 spec.</p>
-      </div>
-      <div class="card">
-        <span class="k">Enforcement</span>
-        <h3>Roles that cannot ship broken</h3>
-        <p>Text roles walk to the nearest tone that clears the target. If a mid-lightness button can satisfy neither white nor black, the button tone moves instead.</p>
-      </div>
+    <blockquote class="quote glass reveal">
+      <p>“We shipped a client site in an afternoon and nobody could tell it was generated.”</p>
+      <footer><span class="ava" aria-hidden="true"></span><span><strong>Studio note</strong><small>from the first week of Vitrine</small></span></footer>
+      <svg class="scrawl-circle" viewBox="0 0 240 120" fill="none" aria-hidden="true"><path d="M118 8c46-2 108 16 114 48 6 33-46 56-104 56S8 92 10 62C12 33 68 10 122 9c18 0 34 2 48 5" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"/></svg>
+    </blockquote>
+  </div>
+</section>
+
+<section>
+  <div class="wrap">
+    <div class="final glass reveal">
+      <div class="glow" aria-hidden="true"></div>
+      <h2>Make one now</h2>
+      <p>Pick a colour you love. The studio does the rest in under a second.</p>
+      <a class="pill-btn" href="studio.html">Open the studio</a>
     </div>
   </div>
 </section>
 
-<footer>
-  <div class="wrap inner">
-    <span>designkit-mcp · MIT · <a href="https://github.com/ZapGaming/designkit-mcp">source</a> · built by Zandy Gaming</span>
-    <span><a href="specimen.html">Example style guide</a> · <a href="#top">Back to top</a></span>
+<footer class="site">
+  <div class="wrap foot">
+    <span>Vitrine · MIT · built by Zandy Gaming</span>
+    <span><a href="specimen.html">Token specimen</a> · <a href="https://github.com/ZapGaming/vitrine">Source</a> · <a href="#top">Top</a></span>
   </div>
 </footer>
 
-<script src="designkit.js"></script>
+<script src="vitrine.js"></script>
 <script>
 (() => {
-  const dk = window.designkit;
-  const STOPS = [50, 100, 200, 300, 400, 500, 600, 700, 800, 900, 950];
-  const el = (id) => document.getElementById(id);
+  const v = window.vitrine;
 
-  const state = { seed: '#2563eb', scheme: 'analogous', mode: 'light', enforce: 'AA' };
-
-  const isLight = (hex) => {
-    const rgb = dk.parseColor(hex);
-    return 0.2126 * rgb.r + 0.7152 * rgb.g + 0.0722 * rgb.b > 0.55;
+  const paint = (id, seed) => {
+    const ramp = v.buildRamp(seed);
+    document.getElementById(id).innerHTML = v.TONE_STOPS.filter((s) => s !== 950)
+      .map((s) => `<i style="background:${ramp[s].hex}"></i>`)
+      .join('');
   };
+  paint('sw-a', '#c2703f');
+  paint('sw-b', '#4f6df5');
+  paint('sw-c', '#0f766e');
 
-  function render() {
-    const palette = dk.buildPalette({
-      seed: state.seed,
-      scheme: state.scheme,
-      mode: state.mode,
-      enforce: state.enforce,
-    });
-
-    el('mode-note').textContent = `${state.mode} mode · ${state.enforce === 'none' ? 'no enforcement' : state.enforce + ' enforced'}`;
-
-    el('ramps').innerHTML = Object.entries(palette.ramps).map(([name, ramp]) => `
-      <div style="margin-bottom:16px">
-        <div class="ramp-head"><h3>${name}</h3><span>${ramp[500].oklch}</span></div>
-        <div class="ramp-row">
-          ${STOPS.map((stop) => {
-            const t = ramp[stop];
-            const fg = isLight(t.hex) ? '#111' : '#fff';
-            return `<div class="sw" style="background:${t.hex};color:${fg}">
-              <span class="n">${stop}</span><span>${t.hex}</span>
-            </div>`;
-          }).join('')}
-        </div>
-      </div>
-    `).join('');
-
-    el('roles').innerHTML = palette.semantic.map((t) => {
-      const fg = isLight(t.hex) ? '#111' : '#fff';
-      return `<div class="role">
-        <div class="chip" style="background:${t.hex};color:${fg}">Aa</div>
-        <div class="meta"><b>${t.role}</b><code>${t.hex}</code></div>
-      </div>`;
-    }).join('');
-
-    el('audit').innerHTML = palette.audit.map((a) => `
-      <tr>
-        <td>${a.pair}</td>
-        <td><span class="swatch-inline" style="background:${a.background};color:${a.foreground}">Aa</span></td>
-        <td class="mono">${a.ratio.toFixed(2)}:1</td>
-        <td class="mono">Lc ${a.apca}</td>
-        <td><span class="verdict ${a.pass ? 'ok' : 'bad'}">${a.pass ? a.best : 'fail'}</span></td>
-      </tr>
-    `).join('');
-  }
-
-  el('seed').addEventListener('input', (e) => {
-    state.seed = e.target.value;
-    el('seed-hex').value = e.target.value;
-    render();
-  });
-
-  el('seed-hex').addEventListener('input', (e) => {
-    const value = e.target.value.trim();
-    if (!/^#?[0-9a-f]{3,8}$/i.test(value)) return;
-    const hex = value.startsWith('#') ? value : `#${value}`;
-    try {
-      dk.parseColor(hex);
-      state.seed = hex.length === 4 || hex.length === 7 ? hex : hex.slice(0, 7);
-      if (state.seed.length === 7) el('seed').value = state.seed;
-      render();
-    } catch {}
-  });
-
-  el('scheme').addEventListener('change', (e) => { state.scheme = e.target.value; render(); });
-  el('enforce').addEventListener('change', (e) => { state.enforce = e.target.value; render(); });
-
-  el('mode').addEventListener('click', (e) => {
-    const btn = e.target.closest('button[data-mode]');
-    if (!btn) return;
-    state.mode = btn.dataset.mode;
-    for (const b of el('mode').querySelectorAll('button')) {
-      b.setAttribute('aria-pressed', String(b.dataset.mode === state.mode));
+  const io = new IntersectionObserver((entries) => {
+    for (const entry of entries) {
+      if (entry.isIntersecting) {
+        entry.target.classList.add('in');
+        io.unobserve(entry.target);
+      }
     }
-    render();
-  });
-
-  el('copy-btn').addEventListener('click', async () => {
-    try {
-      await navigator.clipboard.writeText(el('install-cmd').textContent);
-      el('copy-btn').textContent = 'Copied';
-      setTimeout(() => { el('copy-btn').textContent = 'Copy'; }, 1400);
-    } catch { el('copy-btn').textContent = 'Ctrl+C'; }
-  });
-
-  render();
+  }, { rootMargin: '0px 0px -10% 0px', threshold: 0.06 });
+  for (const el of document.querySelectorAll('.reveal')) io.observe(el);
 })();
 </script>
 </body>

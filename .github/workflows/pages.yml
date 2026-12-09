@@ -32,7 +32,7 @@ jobs:
 
       - run: npm ci
 
-      - name: Build the engine, the browser bundle and the specimen
+      - name: Build the engine, the browser bundle and the example sites
         run: npm run pages
 
       - uses: actions/configure-pages@v5

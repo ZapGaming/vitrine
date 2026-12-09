@@ -1,102 +1,69 @@
 #!/usr/bin/env node
 /**
- * Black-box smoke test: speaks raw JSON-RPC to the built stdio server, exactly
- * as a client would. Run with `npm run build && npm run smoke`.
+ * End-to-end smoke test against the built CLI: build a real site, check the
+ * HTML is complete and self-contained, and confirm the contrast gate fails
+ * a bad pair. Run with `npm run build && npm run smoke`.
  */
 
-import { spawn } from 'node:child_process';
-import { fileURLToPath } from 'node:url';
-import { dirname, resolve } from 'node:path';
+import { execFileSync } from 'node:child_process';
+import { mkdtempSync, readFileSync } from 'node:fs';
+import { tmpdir } from 'node:os';
+import { join } from 'node:path';
 
-const here = dirname(fileURLToPath(import.meta.url));
-const bin = resolve(here, '..', 'dist', 'index.js');
+const dir = mkdtempSync(join(tmpdir(), 'vitrine-smoke-'));
+const cli = 'dist/cli.js';
 
-const child = spawn(process.execPath, [bin], { stdio: ['pipe', 'pipe', 'inherit'] });
-
-let buffer = '';
-const pending = new Map();
-let nextId = 1;
-
-child.stdout.setEncoding('utf8');
-child.stdout.on('data', (chunk) => {
-  buffer += chunk;
-  let index;
-  while ((index = buffer.indexOf('\n')) >= 0) {
-    const line = buffer.slice(0, index).trim();
-    buffer = buffer.slice(index + 1);
-    if (!line) continue;
-    const message = JSON.parse(line);
-    const resolver = pending.get(message.id);
-    if (resolver) {
-      pending.delete(message.id);
-      resolver(message);
-    }
-  }
-});
-
-const request = (method, params) =>
-  new Promise((resolvePromise, reject) => {
-    const id = nextId++;
-    pending.set(id, resolvePromise);
-    child.stdin.write(`${JSON.stringify({ jsonrpc: '2.0', id, method, params })}\n`);
-    setTimeout(() => reject(new Error(`timeout on ${method}`)), 10_000);
-  });
-
-const notify = (method, params) =>
-  child.stdin.write(`${JSON.stringify({ jsonrpc: '2.0', method, params })}\n`);
+const run = (args, options = {}) =>
+  execFileSync(process.execPath, [cli, ...args], { encoding: 'utf8', ...options });
 
 const fail = (message) => {
   console.error(`✗ ${message}`);
-  child.kill();
   process.exit(1);
 };
 
-const init = await request('initialize', {
-  protocolVersion: '2025-06-18',
-  capabilities: {},
-  clientInfo: { name: 'smoke', version: '1.0.0' },
-});
+const version = run(['--version']).trim();
+console.log(`✓ version → ${version}`);
 
-if (init.result?.serverInfo?.name !== 'designkit-mcp') fail(`unexpected server: ${JSON.stringify(init.result)}`);
-console.log(`✓ initialize → ${init.result.serverInfo.name} v${init.result.serverInfo.version}`);
-console.log(`✓ instructions: ${(init.result.instructions ?? '').split('\n')[0]}…`);
+const moods = run(['moods']).trim().split(/\r?\n/);
+console.log(`✓ moods → ${moods.join(', ')}`);
+if (moods.length !== 5) fail(`expected 5 moods, got ${moods.length}`);
 
-notify('notifications/initialized', {});
-
-const tools = await request('tools/list', {});
-const names = tools.result.tools.map((t) => t.name);
-console.log(`✓ tools/list → ${names.length} tools: ${names.join(', ')}`);
-if (names.length !== 7) fail(`expected 7 tools, got ${names.length}`);
-
-const calls = [
-  ['build_palette', { seed: '#2563eb', scheme: 'triadic' }],
-  ['audit_contrast', { pairs: [{ foreground: '#8a8a8a', background: '#ffffff', label: 'body' }] }],
-  ['build_type_scale', { ratio: 'perfect-fourth' }],
-  ['build_spacing_scale', { base: 4 }],
-  ['build_layout_grid', { columns: 12 }],
-  ['export_design_tokens', { seed: '#0f766e', format: 'dtcg' }],
-];
-
-for (const [name, args] of calls) {
+for (const [brand, seed, mood] of [
+  ['Ninefold', '#c2703f', 'dusk'],
+  ['Aurelia', '#4f6df5', 'dawn'],
+  ['Halcyon', '#b0176b', 'noir'],
+]) {
+  const out = join(dir, `${brand.toLowerCase()}.html`);
   const started = Date.now();
-  const result = await request('tools/call', { name, arguments: args });
-  if (result.error) fail(`${name} → ${JSON.stringify(result.error)}`);
-  if (result.result.isError) fail(`${name} → ${result.result.content[0].text}`);
-  const body = result.result.content[0].text;
-  console.log(`✓ ${name} → ${body.length} chars in ${Date.now() - started}ms`);
+  run(['build', '--brand', brand, '--tagline', 'glass and light', '--seed', seed, '--mood', mood, '--out', out]);
+  const html = readFileSync(out, 'utf8');
+  const ms = Date.now() - started;
+
+  if (!html.startsWith('<!doctype html>')) fail(`${brand}: missing doctype`);
+  if (!html.trimEnd().endsWith('</html>')) fail(`${brand}: truncated document`);
+  if (!html.includes(brand)) fail(`${brand}: brand missing from output`);
+  if (!html.includes('backdrop-filter')) fail(`${brand}: no glass`);
+  if (/<script[^>]+src=/.test(html)) fail(`${brand}: external script`);
+  if (!html.includes('prefers-reduced-motion')) fail(`${brand}: no reduced-motion path`);
+  console.log(`✓ build ${brand} → ${(html.length / 1024).toFixed(1)} KB in ${ms}ms (${mood}, ${seed})`);
 }
 
-const specimen = await request('tools/call', {
-  name: 'render_specimen',
-  arguments: { seed: '#7c3aed', title: 'Smoke Test', path: 'docs/design-system.html' },
-});
-if (specimen.error || specimen.result.isError) fail(`render_specimen → ${JSON.stringify(specimen.error ?? specimen.result)}`);
-const specimenText = specimen.result.content[0].text;
-console.log(`✓ render_specimen → ${specimenText.split('\n')[1] ?? ''}`);
+const palette = JSON.parse(run(['palette', '--seed', '#0f766e', '--enforce', 'AAA', '--json']));
+const failing = palette.audit.filter((a) => !a.pass);
+if (failing.length) fail(`palette audit failed: ${failing.map((f) => f.pair).join(', ')}`);
+console.log(`✓ palette → ${palette.semantic.length} roles, ${palette.audit.length} pairs, all passing at AAA`);
 
-const bad = await request('tools/call', { name: 'build_palette', arguments: { seed: 'nope' } });
-if (!bad.result.isError) fail('expected an isError result for an invalid colour');
-console.log(`✓ invalid input handled: ${bad.result.content[0].text}`);
+let auditExit = 0;
+try {
+  run(['audit', '--input', 'examples/a11y-failing.json', '--target', '4.5'], { stdio: 'pipe' });
+} catch (err) {
+  auditExit = err.status ?? 1;
+}
+if (auditExit === 0) fail('contrast gate should exit non-zero on failing pairs');
+console.log(`✓ contrast gate → exits ${auditExit} on bad pairs`);
+
+const tokens = run(['tokens', '--seed', '#2563eb', '--format', 'dtcg']);
+if (!tokens.includes('"$value"')) fail('token export is not DTCG');
+console.log('✓ tokens → DTCG JSON emitted');
 
 console.log('\nAll smoke checks passed.');
-child.kill();

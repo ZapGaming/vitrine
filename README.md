@@ -1,96 +1,104 @@
-# designkit-mcp
+# Vitrine
 
-**Live demo: https://zapgaming.github.io/designkit-mcp/**
+**A website builder for glass, light and slow motion.**
 
-A web design toolkit as an MCP server — plus a CLI that runs the same engine in your terminal and CI.
+Live studio: **https://zapgaming.github.io/vitrine/studio.html** · Examples: **https://zapgaming.github.io/vitrine/**
 
-Colour is generated in **OKLCH**, contrast is measured with **WCAG 2.2 and APCA**, and every palette ships with the proof: a semantic theme whose text roles are *pushed until they pass*, not eyeballed. Type, spacing and grid come out as fluid CSS, and the whole system renders as one self-contained HTML style guide.
+Vitrine turns a brief and one seed colour into a complete website: frosted glass panels, soft
+curves, hand-drawn marks, drifting light, and motion that stops when the reader asks it to.
+Everything comes out of a real design engine — OKLCH ramps, WCAG-checked contrast, a fluid type
+scale — not a screenshot of one.
 
-```
-build_palette           11-step OKLCH ramps + contrast-checked semantic roles
-audit_contrast          WCAG 2.2 + APCA per pair, with a minimal-change fix
-build_type_scale        Modular scale → fluid clamp() with leading and tracking
-build_spacing_scale     Spacing ladder snapped to a pixel grid
-build_layout_grid       Container, fluid gutters, per-breakpoint columns
-export_design_tokens    CSS · SCSS · W3C DTCG · Tailwind v4 · JS
-render_specimen         Self-contained HTML style guide
-```
+The output is **one self-contained HTML file**. No framework, no build step, no external requests
+except an optional font.
 
-## Install
+---
 
-```bash
-npx -y designkit-mcp        # MCP server over stdio
-npx -y designkit --help     # the CLI
-```
+## The studio
 
-Node 18+.
+Open the studio, type a name, pick a colour and a mood, and the page rebuilds as you type.
+Download the HTML when it looks right.
 
-### Claude Desktop / Cursor / any MCP client
+- **Seed colour** → an eleven-step OKLCH ramp; the glass tint, light, text and buttons are all drawn from it
+- **Mood** → five atmospheres (`dusk`, `dawn`, `studio`, `mineral`, `noir`) that move the light, the veil and how much panels bend under the cursor
+- **Sections** → work, story, testimonial, contact; each one toggles without leaving a hole
+- **Scribbles** → the hand-drawn underline, circle, arrows and star; turn them off for a colder build
 
-```json
-{
-  "mcpServers": {
-    "designkit": {
-      "command": "npx",
-      "args": ["-y", "designkit-mcp"]
-    }
-  }
-}
-```
+## The CLI
 
-The server exposes seven tools, an end-to-end `design_system` prompt, and a `designkit://reference` resource.
-
-## CLI
+The studio and the CLI share one engine, so the preview *is* the output.
 
 ```bash
-# palette + semantic theme + contrast audit
-designkit palette --seed "#7c3aed" --scheme triadic
+# one command, one finished site
+npx vitrine build \
+  --brand "Ninefold" \
+  --tagline "glass, light and slow motion" \
+  --seed "#c2703f" \
+  --mood dusk \
+  --out site.html
 
-# check the pairs you actually ship
-designkit contrast --pair "#999999,#ffffff,body copy" --pair "#111827,#ffffff,headings"
-
-# tokens in every format
-designkit tokens --seed "#0f766e" --format all --out tokens/
-
-# a style guide you can send someone
-designkit specimen --seed "#2563eb" --title "Ledger" --out docs/design-system.html
-
-# fail CI when a colour pair drifts out of AA
-designkit audit --input a11y.json --target 4.5
+# → wrote site.html (28.5 KB, self-contained)
 ```
+
+| Command | What it does |
+| --- | --- |
+| `build` | Generate a complete site (`--brand --tagline --seed --mood --email --cta --out`) |
+| `palette` | Tonal ramps, semantic roles and a contrast audit for a seed |
+| `contrast` | Check pairs against WCAG 2.2 and APCA, with the smallest fix |
+| `type` / `space` / `grid` | The scales the templates are built on, as CSS |
+| `tokens` | Export CSS, SCSS, W3C DTCG, Tailwind v4 or a JS module |
+| `audit` | Fail CI when a colour pair drifts out of AA |
+| `moods` | List the atmospheres |
 
 `--json` on any command returns the raw structure.
 
-## Why the numbers are trustworthy
+### Section and mark flags
 
-- **OKLCH ramps.** Tone 500 of every hue reads as the same darkness, because the ramp uses a fixed perceptual lightness curve instead of interpolating RGB. Chroma is reduced per step until the colour fits sRGB, so hue survives gamut mapping the way naive channel clipping never does.
-- **Contrast enforcement is real.** Semantic roles resolve from the ramp, then walk to the nearest tone (or the nearest lightness, holding hue) that clears the target. `enforce: "AAA"` is a different palette, not a relabel.
-- **APCA alongside WCAG.** WCAG is the compliance baseline; APCA is the readability signal. `|Lc| ≥ 60` for body copy is a much better predictor than 4.5:1 for 14px grey text.
-- **Dark mode is re-resolved, not inverted.** Roles flip polarity and re-derive; `surface` is not `bg` with a filter on it.
+```bash
+vitrine build --seed "#0f766e" --mood studio \
+  --no-scribbles --no-quote --cta "Enquire" --out index.html
+```
 
-## Reference values
+## What is actually inside a build
 
-The test suite pins the engine to published data rather than to itself:
-
-| Check | Expected |
+| Layer | How it is made |
 | --- | --- |
-| `#000` on `#fff` | 21:1 WCAG, Lc 106.04 APCA |
-| `#fff` on `#000` | Lc −107.88 |
-| `#767676` on white | passes 4.5:1 |
-| `#777777` on white | fails 4.5:1 |
-| `#ff0000` | `oklch(62.8% 0.2577 29.2)` |
+| Colour | OKLCH ramp on a fixed perceptual lightness curve; chroma reduced per step until it fits sRGB, so hue survives instead of clipping |
+| Contrast | Semantic roles walk to the nearest tone that clears the target; if a button colour can satisfy neither white nor black it moves instead |
+| Type | Modular scale with paired line-height and tracking, emitted as fluid `clamp()` |
+| Glass | Layered translucency, `backdrop-filter`, hairline highlight, inner top edge, and a gradient sheen in `screen` blend mode |
+| Curves | Radii from 16px to 44px, organic `border-radius` blobs, and a conic-lit orb |
+| Light | Three drifting radial gradients, a grain layer at 5% in `overlay`, and a vignette that keeps the edges quiet |
+| Motion | Scroll reveals through `IntersectionObserver`, pointer tilt, marquee, sheen sweeps — all disabled under `prefers-reduced-motion` |
+
+## Example sites
+
+Four builds from four seeds, all in [`site/`](site/) and all generated by this repository:
+
+| Site | Mood | Seed |
+| --- | --- | --- |
+| Ninefold | dusk | `#c2703f` |
+| Aurelia | dawn | `#4f6df5` |
+| Meridian | studio | `#0f766e` |
+| Halcyon | noir | `#b0176b` |
 
 ## Development
 
 ```bash
 npm install
-npm test          # 79 unit + integration tests
+npm test         # colour science, palettes, scales, token export, site generator
 npm run build
-npm run smoke     # speaks JSON-RPC to the built server over stdio
-npm run site      # builds the demo site into site/
+npm run smoke    # builds three real sites and proves the contrast gate fails bad pairs
+npm run pages    # rebuilds the browser bundle and every example site
+npm run inspect -- http://127.0.0.1:8123/   # headless Chrome CDP layout + contrast probe
 ```
 
-Layout: `src/color.ts` (colour science), `src/palette.ts` (ramps + roles), `src/scale.ts` (type/spacing), `src/grid.ts`, `src/tokens.ts` (serialisers), `src/specimen.ts` (HTML), `src/tools.ts` (MCP surface), `src/cli.ts`.
+`npm run inspect` is the honest check on the visuals: it reports console errors, horizontal
+overflow, element geometry, iframe sizing, and the lowest measured text contrast on the page.
+
+Layout: `src/color.ts` (colour science), `src/palette.ts` (ramps and roles), `src/scale.ts`
+(type and spacing), `src/grid.ts`, `src/tokens.ts` (serialisers), `src/site.ts` (the site
+generator), `src/cli.ts`, `site/` (studio and demo pages).
 
 ## Licence
 

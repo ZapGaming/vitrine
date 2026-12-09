@@ -1,21 +1,18 @@
 /**
- * Browser entry: the same engine, bundled for the demo site so the playground
- * on the page computes real palettes instead of showing screenshots.
+ * Browser entry: the builder engine bundled for the studio and the demo pages,
+ * so the preview on the page is the same generator the CLI runs.
  */
 
+export { buildSite, MOODS } from './site.js';
+export { buildPalette, buildRamp, TONE_STOPS, HARMONY, SCHEMES } from './palette.js';
+export { buildTypeScale, buildSpacingScale } from './scale.js';
+export { buildGrid } from './grid.js';
+export { serialise } from './tokens.js';
 export {
   apcaContrast,
-  apcaVerdict,
   contrastRatio,
-  deltaE,
   formatHex,
   formatOklch,
-  nearestAccessible,
   parseColor,
   rgbToOklch,
-  wcagVerdict,
 } from './color.js';
-export { buildPalette, buildRamp, HARMONY, SCHEMES, TONE_STOPS } from './palette.js';
-export { buildSpacingScale, buildTypeScale, SPACING_RATIOS, TYPE_RATIOS } from './scale.js';
-export { buildGrid } from './grid.js';
-export { serialise, toCss, toDtcg, toScss, toTailwind } from './tokens.js';

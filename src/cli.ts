@@ -1,6 +1,6 @@
 #!/usr/bin/env node
 /**
- * `designkit` — the same engine as the MCP server, for terminals and CI.
+ * `vitrine` — build and inspect glass sites from the terminal.
  */
 
 import { mkdir, readFile, writeFile } from 'node:fs/promises';
@@ -9,8 +9,8 @@ import { serialise, TOKEN_FORMATS, type TokenFormat } from './tokens.js';
 import { SCHEMES, buildPalette } from './palette.js';
 import { buildSpacingScale, buildTypeScale } from './scale.js';
 import { buildGrid } from './grid.js';
-import { renderSpecimen } from './specimen.js';
-import { SERVER_VERSION } from './server.js';
+import { VERSION } from './version.js';
+import { MOODS, buildSite, type Mood } from './site.js';
 import { auditPairs, formatContrastMd, formatGridMd, formatPaletteMd, formatSpaceMd, formatTypeMd } from './format.js';
 import { buildGrid as grid } from './grid.js';
 
@@ -74,7 +74,7 @@ const bool = (args: Args, name: string, fallback: boolean): boolean => {
 };
 
 function fail(message: string): never {
-  process.stderr.write(`designkit: ${message}\n`);
+  process.stderr.write(`vitrine: ${message}\n`);
   process.exit(1);
 }
 
@@ -105,20 +105,31 @@ async function writeOut(target: string, contents: string): Promise<string> {
   return abs;
 }
 
-const HELP = `designkit ${SERVER_VERSION} — web design tokens from the terminal
+const HELP = `vitrine ${VERSION} — artisanal glass websites, generated from one seed colour
 
 Usage
-  designkit <command> [options]
+  vitrine <command> [options]
 
 Commands
+  build       Generate a complete frosted-glass site (the main event)
   palette     Tonal ramps and a contrast-checked semantic theme
   contrast    Audit colour pairs against WCAG 2.2 and APCA
   type        Modular type scale with fluid clamp()
   space       Spacing scale
   grid        Responsive layout grid
   tokens      Export CSS / SCSS / DTCG / Tailwind / JS tokens
-  specimen    Render a self-contained HTML style guide
   audit       Fail CI when colour pairs miss their target
+
+Site
+  --brand <name>           studio or product name (default Ninefold)
+  --tagline <text>         one line that sits under the name
+  --seed <colour>          seed colour driving the whole page
+  --mood <name>            ${MOODS.join(' | ')} (default dusk)
+  --email <address>        contact address in the footer panel
+  --cta <label>            call-to-action text
+  --no-scribbles           drop the hand-drawn marks
+  --no-work --no-story --no-quote --no-cta   drop whole sections
+  --out <path>             write the HTML file (default: stdout)
 
 Palette
   --seed <colour>          brand seed (default #2563eb)
@@ -147,17 +158,16 @@ Type / space / grid
   --max-width <n>          container max width (default 1280)
   --gutter <n> --margin <n>
 
-Tokens / specimen
+Tokens
   --format css|scss|dtcg|tailwind|js|all   (default css)
   --out <path>             file, or directory when --format all
-  --title <text>           specimen title
 
 Examples
-  designkit palette --seed "#7c3aed" --scheme triadic
-  designkit contrast --pair "#999,#fff,body copy" --pair "#111827,#fff,headings"
-  designkit tokens --seed "#0f766e" --format all --out tokens/
-  designkit specimen --seed "#2563eb" --out docs/design-system.html
-  designkit audit --input a11y.json --target 4.5
+  vitrine build --brand "Ninefold" --tagline "glass, light and slow motion"     --seed "#c2703f" --mood dusk --out index.html
+  vitrine palette --seed "#7c3aed" --scheme triadic
+  vitrine contrast --pair "#999,#fff,body copy" --pair "#111827,#fff,headings"
+  vitrine tokens --seed "#0f766e" --format all --out tokens/
+  vitrine audit --input a11y.json --target 4.5
 `;
 
 async function main(): Promise<void> {
@@ -166,7 +176,7 @@ async function main(): Promise<void> {
   const command = args._[0];
 
   if (flag(args, 'version')) {
-    out(SERVER_VERSION);
+    out(VERSION);
     return;
   }
   if (!command || flag(args, 'help')) {
@@ -175,6 +185,38 @@ async function main(): Promise<void> {
   }
 
   switch (command) {
+    case 'build':
+    case 'site': {
+      const mood = flag(args, 'mood', 'dusk')! as Mood;
+      if (!MOODS.includes(mood)) fail(`unknown mood "${mood}". Try: ${MOODS.join(', ')}`);
+
+      const html = buildSite({
+        brand: flag(args, 'brand', 'Ninefold')!,
+        tagline: flag(args, 'tagline', 'glass, light and slow motion')!,
+        seed: flag(args, 'seed', '#c2703f')!,
+        mood,
+        scribbles: !args.flags.has('no-scribbles'),
+        sections: {
+          work: !args.flags.has('no-work'),
+          story: !args.flags.has('no-story'),
+          quote: !args.flags.has('no-quote'),
+          cta: !args.flags.has('no-cta'),
+        },
+        ...(flag(args, 'email') ? { email: flag(args, 'email')! } : {}),
+        ...(flag(args, 'cta') ? { ctaLabel: flag(args, 'cta')! } : {}),
+      });
+
+      const target = flag(args, 'out');
+      if (target) out(await writeOut(target, html));
+      else process.stdout.write(html);
+      return;
+    }
+
+    case 'moods': {
+      for (const mood of MOODS) out(mood);
+      return;
+    }
+
     case 'palette': {
       const seed = flag(args, 'seed', '#2563eb')!;
       const scheme = flag(args, 'scheme', 'analogous') as (typeof SCHEMES)[number];
@@ -213,7 +255,7 @@ async function main(): Promise<void> {
       if (args._.length >= 3) {
         pairs.push({ foreground: args._[1]!, background: args._[2]!, label: undefined, fontSize: num(args, 'font-size', 16) });
       }
-      if (pairs.length === 0) fail('give at least one pair: designkit contrast --pair "#999,#fff"');
+      if (pairs.length === 0) fail('give at least one pair: vitrine contrast --pair "#999,#fff"');
       const target = num(args, 'target', 4.5);
       const rows = auditPairs(pairs, target);
       if (flag(args, 'json')) printJson(rows);
@@ -298,31 +340,6 @@ async function main(): Promise<void> {
       return;
     }
 
-    case 'specimen': {
-      const palette = buildPalette({
-        seed: flag(args, 'seed', '#2563eb')!,
-        scheme: flag(args, 'scheme', 'analogous') as never,
-        mode: flag(args, 'mode', 'light') as 'light' | 'dark',
-        enforce: flag(args, 'enforce', 'AA') as 'none' | 'AA' | 'AAA',
-        ...(extraSeeds(args) ? { extraSeeds: extraSeeds(args)! } : {}),
-      });
-      const type = buildTypeScale({ baseSize: num(args, 'base', 16) });
-      const space = buildSpacingScale({ base: num(args, 'space-base', 4), snap: 4 });
-      const layout = buildGrid();
-      const html = renderSpecimen({
-        palette,
-        type,
-        space,
-        grid: layout,
-        title: flag(args, 'title', 'Design System')!,
-        tokensCss: serialise('css', { colors: palette.semantic, type, space, gridCss: layout.css }).css,
-      });
-      const target = flag(args, 'out');
-      if (target) out(await writeOut(target, html));
-      else process.stdout.write(html);
-      return;
-    }
-
     case 'audit': {
       const input = flag(args, 'input');
       if (!input) fail('audit needs --input <file.json> (or --input - for stdin)');
@@ -363,11 +380,11 @@ async function main(): Promise<void> {
     }
 
     default:
-      fail(`unknown command "${command}". Run designkit --help.`);
+      fail(`unknown command "${command}". Run vitrine --help.`);
   }
 }
 
 main().catch((err: unknown) => {
-  process.stderr.write(`designkit: ${err instanceof Error ? err.message : String(err)}\n`);
+  process.stderr.write(`vitrine: ${err instanceof Error ? err.message : String(err)}\n`);
   process.exit(1);
 });
