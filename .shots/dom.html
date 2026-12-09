@@ -1,0 +1,730 @@
+<!DOCTYPE html>
+<html lang="en"><head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>designkit-mcp — web design tokens, computed not guessed</title>
+<meta name="description" content="An MCP server and CLI for web design: OKLCH palettes, WCAG 2.2 and APCA contrast, fluid type and spacing scales, responsive grids, design tokens and HTML style guides.">
+<link rel="icon" href="data:image/svg+xml,&lt;svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'&gt;&lt;rect width='100' height='100' rx='24' fill='%232563eb'/&gt;&lt;circle cx='50' cy='50' r='20' fill='%23fff'/&gt;&lt;/svg&gt;">
+<style>
+  *, *::before, *::after { box-sizing: border-box; }
+  :root {
+    --bg: #0a0a0b;
+    --bg-soft: #101012;
+    --panel: #16161a;
+    --panel-2: #1d1d22;
+    --line: #2a2a31;
+    --line-soft: #202027;
+    --fg: #f4f4f6;
+    --fg-dim: #a0a0ab;
+    --fg-faint: #6d6d79;
+    --accent: #5b8cff;
+    --accent-2: #a78bfa;
+    --ok: #4ade80;
+    --bad: #f87171;
+    --mono: ui-monospace, "SF Mono", "Cascadia Code", "JetBrains Mono", Menlo, monospace;
+    --sans: ui-sans-serif, system-ui, -apple-system, "Segoe UI", Roboto, Inter, sans-serif;
+    --max: 1180px;
+  }
+  html { scroll-behavior: smooth; scroll-padding-top: 80px; -webkit-text-size-adjust: 100%; }
+  body {
+    margin: 0; background: var(--bg); color: var(--fg); font-family: var(--sans);
+    font-size: 16px; line-height: 1.65; -webkit-font-smoothing: antialiased;
+  }
+  a { color: var(--accent); text-decoration: none; }
+  a:hover { text-decoration: underline; }
+  code, pre, kbd { font-family: var(--mono); font-size: 0.875em; }
+  .wrap { max-width: var(--max); margin: 0 auto; padding: 0 clamp(16px, 4vw, 32px); }
+
+  /* nav */
+  nav.top {
+    position: sticky; top: 0; z-index: 50; backdrop-filter: blur(14px);
+    background: color-mix(in srgb, var(--bg) 82%, transparent);
+    border-bottom: 1px solid var(--line-soft);
+  }
+  nav.top .inner { display: flex; align-items: center; gap: 24px; height: 60px; }
+  .mark { display: flex; align-items: center; gap: 10px; font-weight: 650; letter-spacing: -0.02em; color: var(--fg); }
+  .mark:hover { text-decoration: none; }
+  .logo { width: 26px; height: 26px; border-radius: 8px; background: linear-gradient(135deg, var(--accent), var(--accent-2)); position: relative; }
+  .logo::after { content: ""; position: absolute; inset: 7px; border-radius: 50%; background: #0a0a0b; }
+  nav.top .links { display: flex; gap: 22px; margin-left: auto; font-size: 14px; }
+  nav.top .links a { color: var(--fg-dim); }
+  nav.top .links a:hover { color: var(--fg); text-decoration: none; }
+  @media (max-width: 720px) { nav.top .links { display: none; } }
+
+  /* hero */
+  header.hero { padding: clamp(56px, 10vw, 120px) 0 clamp(32px, 6vw, 64px); position: relative; overflow: hidden; }
+  header.hero::before {
+    content: ""; position: absolute; z-index: -1;
+    width: 900px; height: 900px; left: 50%; top: -520px; transform: translateX(-50%);
+    background: radial-gradient(circle, rgba(91,140,255,0.16), transparent 62%);
+    pointer-events: none;
+  }
+  .pill {
+    display: inline-flex; align-items: center; gap: 8px; font-size: 12.5px; color: var(--fg-dim);
+    border: 1px solid var(--line); background: var(--bg-soft); padding: 5px 12px; border-radius: 999px;
+    letter-spacing: 0.01em; margin-bottom: 22px;
+  }
+  .dot { width: 6px; height: 6px; border-radius: 50%; background: var(--ok); box-shadow: 0 0 8px var(--ok); }
+  h1 {
+    font-size: clamp(2.4rem, 6.4vw, 4.3rem); line-height: 0.99; letter-spacing: -0.035em;
+    margin: 0 0 20px; font-weight: 700; max-width: 20ch;
+  }
+  h1 .grad {
+    background: linear-gradient(100deg, var(--accent) 10%, var(--accent-2) 55%, #f0abfc 92%);
+    -webkit-background-clip: text; background-clip: text; color: transparent;
+  }
+  .sub { font-size: clamp(1.02rem, 1.7vw, 1.22rem); color: var(--fg-dim); max-width: 62ch; margin: 0 0 32px; }
+  .cta { display: flex; flex-wrap: wrap; gap: 12px; align-items: center; }
+
+  /* install box */
+  .install {
+    display: flex; align-items: center; gap: 12px; border: 1px solid var(--line); background: var(--panel);
+    border-radius: 10px; padding: 10px 12px 10px 16px; font-family: var(--mono); font-size: 14px; color: var(--fg);
+  }
+  .install .dollar { color: var(--fg-faint); }
+  .install button {
+    margin-left: auto; border: 1px solid var(--line); background: var(--panel-2); color: var(--fg-dim);
+    border-radius: 7px; padding: 5px 10px; font-size: 12px; cursor: pointer; font-family: var(--sans);
+  }
+  .install button:hover { color: var(--fg); border-color: #3a3a44; }
+  .btn {
+    display: inline-flex; align-items: center; gap: 8px; padding: 11px 18px; border-radius: 9px;
+    font-size: 14.5px; font-weight: 550; border: 1px solid transparent; cursor: pointer; font-family: var(--sans);
+  }
+  .btn.primary { background: var(--fg); color: #0a0a0b; }
+  .btn.primary:hover { background: #fff; text-decoration: none; }
+  .btn.ghost { border-color: var(--line); color: var(--fg); background: transparent; }
+  .btn.ghost:hover { border-color: #3d3d48; text-decoration: none; }
+
+  /* sections */
+  section { padding: clamp(40px, 7vw, 72px) 0; border-top: 1px solid var(--line-soft); }
+  .eyebrow { text-transform: uppercase; letter-spacing: 0.16em; font-size: 11.5px; color: var(--fg-faint); margin: 0 0 12px; font-weight: 600; }
+  h2 { font-size: clamp(1.5rem, 3.2vw, 2.1rem); letter-spacing: -0.025em; margin: 0 0 12px; line-height: 1.15; }
+  .lede { color: var(--fg-dim); max-width: 68ch; margin: 0 0 32px; }
+
+  /* playground */
+  .play {
+    border: 1px solid var(--line); border-radius: 16px; background: linear-gradient(180deg, var(--panel), var(--bg-soft));
+    overflow: hidden; box-shadow: 0 30px 80px -50px rgba(0,0,0,0.9);
+  }
+  .play-bar {
+    display: flex; flex-wrap: wrap; gap: 14px; align-items: center; padding: 14px 18px;
+    border-bottom: 1px solid var(--line); background: var(--panel-2);
+  }
+  .field { display: flex; align-items: center; gap: 8px; font-size: 13px; color: var(--fg-dim); }
+  .field input[type="color"] {
+    width: 30px; height: 30px; border: 1px solid var(--line); border-radius: 7px; background: none;
+    padding: 2px; cursor: pointer;
+  }
+  .field input[type="text"], .field select {
+    background: var(--bg); border: 1px solid var(--line); color: var(--fg); border-radius: 7px;
+    padding: 6px 9px; font-family: var(--mono); font-size: 12.5px;
+  }
+  .field select { font-family: var(--sans); }
+  .field input[type="text"] { width: 96px; }
+  .seg { display: inline-flex; border: 1px solid var(--line); border-radius: 7px; overflow: hidden; }
+  .seg button {
+    background: var(--bg); border: 0; color: var(--fg-dim); padding: 6px 11px; font-size: 12.5px;
+    cursor: pointer; font-family: var(--sans);
+  }
+  .seg button[aria-pressed="true"] { background: var(--panel-2); color: var(--fg); }
+  .play-body { padding: 20px; display: grid; gap: 24px; }
+
+  .ramp-head { display: flex; align-items: baseline; gap: 10px; margin-bottom: 8px; }
+  .ramp-head h3 { font-size: 13px; margin: 0; font-weight: 600; letter-spacing: 0.01em; }
+  .ramp-head span { font-family: var(--mono); font-size: 11px; color: var(--fg-faint); }
+  .ramp-row { display: grid; grid-template-columns: repeat(11, minmax(0,1fr)); gap: 3px; }
+  .sw {
+    aspect-ratio: 1/1.25; border-radius: 6px; display: flex; flex-direction: column; justify-content: space-between;
+    padding: 6px 5px; font-family: var(--mono); font-size: 9.5px; line-height: 1.3; letter-spacing: -0.02em;
+    transition: transform .12s ease;
+  }
+  .sw:hover { transform: translateY(-2px); }
+  .sw .n { opacity: .65; }
+  @media (max-width: 720px) { .ramp-row { grid-template-columns: repeat(6, minmax(0,1fr)); } }
+
+  .roles { display: grid; grid-template-columns: repeat(auto-fill, minmax(190px,1fr)); gap: 8px; }
+  .role {
+    display: flex; align-items: center; gap: 10px; padding: 9px 11px; border: 1px solid var(--line);
+    border-radius: 9px; background: var(--panel); font-size: 12px; min-width: 0;
+  }
+  .role .chip { width: 30px; height: 30px; border-radius: 7px; flex: none; display: grid; place-items: center; font-weight: 700; font-size: 12px; border: 1px solid rgba(255,255,255,.09); }
+  .role .meta { min-width: 0; display: flex; flex-direction: column; line-height: 1.35; }
+  .role .meta b { font-weight: 550; font-size: 12px; }
+  .role .meta code { font-size: 10px; color: var(--fg-faint); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+
+  table.audit { width: 100%; border-collapse: collapse; font-size: 12.5px; }
+  table.audit th { text-align: left; font-size: 10.5px; text-transform: uppercase; letter-spacing: .09em; color: var(--fg-faint); font-weight: 600; padding: 0 10px 8px; }
+  table.audit td { padding: 7px 10px; border-top: 1px solid var(--line-soft); }
+  table.audit .mono { font-family: var(--mono); font-size: 11.5px; color: var(--fg-dim); }
+  .verdict { font-size: 10.5px; font-weight: 650; padding: 2px 8px; border-radius: 999px; letter-spacing: .02em; }
+  .verdict.ok { background: rgba(74,222,128,.14); color: var(--ok); }
+  .verdict.bad { background: rgba(248,113,113,.14); color: var(--bad); }
+  .swatch-inline { display: inline-grid; place-items: center; width: 34px; height: 22px; border-radius: 5px; font-size: 11px; font-weight: 700; border: 1px solid rgba(255,255,255,.09); }
+
+  /* feature grid */
+  .cards { display: grid; grid-template-columns: repeat(auto-fit, minmax(258px,1fr)); gap: 14px; }
+  .card {
+    border: 1px solid var(--line); border-radius: 12px; padding: 18px; background: var(--panel);
+    display: flex; flex-direction: column; gap: 6px;
+  }
+  .card h3 { margin: 0; font-size: 14.5px; letter-spacing: -0.01em; }
+  .card p { margin: 0; color: var(--fg-dim); font-size: 13.5px; }
+  .card .k { font-family: var(--mono); font-size: 10.5px; color: var(--fg-faint); letter-spacing: .04em; }
+  .card.lead { border-color: #2f3550; background: linear-gradient(180deg, #14161f, var(--panel)); }
+
+  /* code blocks */
+  pre {
+    background: var(--bg-soft); border: 1px solid var(--line); border-radius: 10px; padding: 14px 16px;
+    overflow-x: auto; font-size: 12.5px; line-height: 1.6; margin: 0;
+  }
+  pre .c { color: var(--fg-faint); }
+  pre .s { color: #86e1a0; }
+  pre .k { color: #c4a7ff; }
+  pre .n { color: #7fb8ff; }
+
+  .split { display: grid; grid-template-columns: 1fr 1fr; gap: 20px; align-items: start; }
+  @media (max-width: 860px) { .split { grid-template-columns: 1fr; } }
+
+  /* tool list */
+  .tools { display: grid; gap: 0; border: 1px solid var(--line); border-radius: 12px; overflow: hidden; }
+  .tool { display: grid; grid-template-columns: 210px 1fr; gap: 16px; padding: 13px 16px; border-top: 1px solid var(--line-soft); background: var(--panel); }
+  .tool:first-child { border-top: 0; }
+  .tool code { color: var(--fg); font-size: 12.5px; }
+  .tool p { margin: 0; color: var(--fg-dim); font-size: 13px; }
+  @media (max-width: 700px) { .tool { grid-template-columns: 1fr; gap: 3px; } }
+
+  footer { border-top: 1px solid var(--line-soft); padding: 32px 0 56px; color: var(--fg-faint); font-size: 13px; }
+  footer .inner { display: flex; flex-wrap: wrap; gap: 16px; justify-content: space-between; }
+  .kbd { font-family: var(--mono); font-size: 11.5px; border: 1px solid var(--line); border-bottom-width: 2px; border-radius: 5px; padding: 1px 6px; color: var(--fg-dim); }
+</style>
+</head>
+<body>
+
+<nav class="top">
+  <div class="wrap inner">
+    <a class="mark" href="#top"><span class="logo"></span>designkit-mcp</a>
+    <div class="links">
+      <a href="#playground">Playground</a>
+      <a href="#tools">Tools</a>
+      <a href="#cli">CLI</a>
+      <a href="#install">Install</a>
+      <a href="https://github.com/">GitHub</a>
+    </div>
+  </div>
+</nav>
+
+<header class="hero" id="top">
+  <div class="wrap">
+    <span class="pill"><span class="dot"></span> MCP server · CLI · zero runtime dependencies</span>
+    <h1>Web design tokens, <span class="grad">computed not guessed</span>.</h1>
+    <p class="sub">
+      An MCP server for agents that design interfaces. OKLCH tonal ramps, WCAG 2.2 and APCA contrast
+      enforcement, fluid type and spacing scales, responsive grids — and a semantic theme that is
+      proven accessible before it reaches your CSS.
+    </p>
+    <div class="install">
+      <span class="dollar">$</span>
+      <span id="install-cmd">npx -y designkit-mcp</span>
+      <button id="copy-btn" type="button">Copy</button>
+    </div>
+  </div>
+</header>
+
+<section id="playground">
+  <div class="wrap">
+    <p class="eyebrow">Live playground</p>
+    <h2>The real engine, running in this tab</h2>
+    <p class="lede">
+      Everything below is computed by the same code the MCP server ships — no screenshots, no
+      pre-baked swatches. Change the seed and watch the theme resolve and re-audit itself.
+    </p>
+
+    <div class="play">
+      <div class="play-bar">
+        <label class="field">Seed <input id="seed" type="color" value="#2563eb"></label>
+        <label class="field">Hex <input id="seed-hex" type="text" value="#2563eb" spellcheck="false"></label>
+        <label class="field">Harmony
+          <select id="scheme">
+            <option value="analogous">analogous</option>
+            <option value="monochrome">monochrome</option>
+            <option value="complementary">complementary</option>
+            <option value="split-complementary">split-complementary</option>
+            <option value="triadic">triadic</option>
+            <option value="tetradic">tetradic</option>
+          </select>
+        </label>
+        <label class="field">Mode
+          <span class="seg" id="mode">
+            <button type="button" data-mode="light" aria-pressed="true">light</button>
+            <button type="button" data-mode="dark" aria-pressed="false">dark</button>
+          </span>
+        </label>
+        <label class="field">Enforce
+          <select id="enforce">
+            <option value="AA" selected="">AA</option>
+            <option value="AAA">AAA</option>
+            <option value="none">none</option>
+          </select>
+        </label>
+      </div>
+
+      <div class="play-body">
+        <div id="ramps">
+      <div style="margin-bottom:16px">
+        <div class="ramp-head"><h3>brand</h3><span>oklch(63.9% 0.1935 262.8)</span></div>
+        <div class="ramp-row">
+          <div class="sw" style="background:#f0f6ff;color:#111">
+              <span class="n">50</span><span>#f0f6ff</span>
+            </div><div class="sw" style="background:#e3edff;color:#111">
+              <span class="n">100</span><span>#e3edff</span>
+            </div><div class="sw" style="background:#c5daff;color:#111">
+              <span class="n">200</span><span>#c5daff</span>
+            </div><div class="sw" style="background:#a0c2ff;color:#111">
+              <span class="n">300</span><span>#a0c2ff</span>
+            </div><div class="sw" style="background:#75a5ff;color:#111">
+              <span class="n">400</span><span>#75a5ff</span>
+            </div><div class="sw" style="background:#4984ff;color:#fff">
+              <span class="n">500</span><span>#4984ff</span>
+            </div><div class="sw" style="background:#2c66ea;color:#fff">
+              <span class="n">600</span><span>#2c66ea</span>
+            </div><div class="sw" style="background:#2050c4;color:#fff">
+              <span class="n">700</span><span>#2050c4</span>
+            </div><div class="sw" style="background:#173c9d;color:#fff">
+              <span class="n">800</span><span>#173c9d</span>
+            </div><div class="sw" style="background:#0f2b78;color:#fff">
+              <span class="n">900</span><span>#0f2b78</span>
+            </div><div class="sw" style="background:#071953;color:#fff">
+              <span class="n">950</span><span>#071953</span>
+            </div>
+        </div>
+      </div>
+    
+      <div style="margin-bottom:16px">
+        <div class="ramp-head"><h3>accent</h3><span>oklch(63.9% 0.1315 232.8)</span></div>
+        <div class="ramp-row">
+          <div class="sw" style="background:#ebf8ff;color:#111">
+              <span class="n">50</span><span>#ebf8ff</span>
+            </div><div class="sw" style="background:#d7f1ff;color:#111">
+              <span class="n">100</span><span>#d7f1ff</span>
+            </div><div class="sw" style="background:#abe2ff;color:#111">
+              <span class="n">200</span><span>#abe2ff</span>
+            </div><div class="sw" style="background:#6ccfff;color:#111">
+              <span class="n">300</span><span>#6ccfff</span>
+            </div><div class="sw" style="background:#00b5f3;color:#111">
+              <span class="n">400</span><span>#00b5f3</span>
+            </div><div class="sw" style="background:#0098ce;color:#fff">
+              <span class="n">500</span><span>#0098ce</span>
+            </div><div class="sw" style="background:#007dab;color:#fff">
+              <span class="n">600</span><span>#007dab</span>
+            </div><div class="sw" style="background:#00648b;color:#fff">
+              <span class="n">700</span><span>#00648b</span>
+            </div><div class="sw" style="background:#004d6d;color:#fff">
+              <span class="n">800</span><span>#004d6d</span>
+            </div><div class="sw" style="background:#003952;color:#fff">
+              <span class="n">900</span><span>#003952</span>
+            </div><div class="sw" style="background:#002436;color:#fff">
+              <span class="n">950</span><span>#002436</span>
+            </div>
+        </div>
+      </div>
+    
+      <div style="margin-bottom:16px">
+        <div class="ramp-head"><h3>accent-2</h3><span>oklch(63.9% 0.2143 292.8)</span></div>
+        <div class="ramp-row">
+          <div class="sw" style="background:#f5f4ff;color:#111">
+              <span class="n">50</span><span>#f5f4ff</span>
+            </div><div class="sw" style="background:#eceaff;color:#111">
+              <span class="n">100</span><span>#eceaff</span>
+            </div><div class="sw" style="background:#d9d3ff;color:#111">
+              <span class="n">200</span><span>#d9d3ff</span>
+            </div><div class="sw" style="background:#c2b6ff;color:#111">
+              <span class="n">300</span><span>#c2b6ff</span>
+            </div><div class="sw" style="background:#aa92ff;color:#111">
+              <span class="n">400</span><span>#aa92ff</span>
+            </div><div class="sw" style="background:#9468ff;color:#fff">
+              <span class="n">500</span><span>#9468ff</span>
+            </div><div class="sw" style="background:#7d4edf;color:#fff">
+              <span class="n">600</span><span>#7d4edf</span>
+            </div><div class="sw" style="background:#663ab9;color:#fff">
+              <span class="n">700</span><span>#663ab9</span>
+            </div><div class="sw" style="background:#502994;color:#fff">
+              <span class="n">800</span><span>#502994</span>
+            </div><div class="sw" style="background:#3b1c70;color:#fff">
+              <span class="n">900</span><span>#3b1c70</span>
+            </div><div class="sw" style="background:#270e4d;color:#fff">
+              <span class="n">950</span><span>#270e4d</span>
+            </div>
+        </div>
+      </div>
+    
+      <div style="margin-bottom:16px">
+        <div class="ramp-head"><h3>neutral</h3><span>oklch(63.9% 0.02 261.3)</span></div>
+        <div class="ramp-row">
+          <div class="sw" style="background:#f4f6f8;color:#111">
+              <span class="n">50</span><span>#f4f6f8</span>
+            </div><div class="sw" style="background:#ebedf0;color:#111">
+              <span class="n">100</span><span>#ebedf0</span>
+            </div><div class="sw" style="background:#d6d9df;color:#111">
+              <span class="n">200</span><span>#d6d9df</span>
+            </div><div class="sw" style="background:#bdc2cb;color:#111">
+              <span class="n">300</span><span>#bdc2cb</span>
+            </div><div class="sw" style="background:#a1a7b2;color:#111">
+              <span class="n">400</span><span>#a1a7b2</span>
+            </div><div class="sw" style="background:#858c98;color:#fff">
+              <span class="n">500</span><span>#858c98</span>
+            </div><div class="sw" style="background:#6d737f;color:#fff">
+              <span class="n">600</span><span>#6d737f</span>
+            </div><div class="sw" style="background:#575c66;color:#fff">
+              <span class="n">700</span><span>#575c66</span>
+            </div><div class="sw" style="background:#42474f;color:#fff">
+              <span class="n">800</span><span>#42474f</span>
+            </div><div class="sw" style="background:#30343b;color:#fff">
+              <span class="n">900</span><span>#30343b</span>
+            </div><div class="sw" style="background:#1e2126;color:#fff">
+              <span class="n">950</span><span>#1e2126</span>
+            </div>
+        </div>
+      </div>
+    </div>
+        <div>
+          <div class="ramp-head"><h3>Semantic roles</h3><span id="mode-note">light mode · AA enforced</span></div>
+          <div class="roles" id="roles"><div class="role">
+        <div class="chip" style="background:#f4f6f8;color:#111">Aa</div>
+        <div class="meta"><b>bg</b><code>#f4f6f8</code></div>
+      </div><div class="role">
+        <div class="chip" style="background:#ebedf0;color:#111">Aa</div>
+        <div class="meta"><b>bg-subtle</b><code>#ebedf0</code></div>
+      </div><div class="role">
+        <div class="chip" style="background:#ffffff;color:#111">Aa</div>
+        <div class="meta"><b>surface</b><code>#ffffff</code></div>
+      </div><div class="role">
+        <div class="chip" style="background:#d6d9df;color:#111">Aa</div>
+        <div class="meta"><b>border</b><code>#d6d9df</code></div>
+      </div><div class="role">
+        <div class="chip" style="background:#858c98;color:#fff">Aa</div>
+        <div class="meta"><b>border-strong</b><code>#858c98</code></div>
+      </div><div class="role">
+        <div class="chip" style="background:#30343b;color:#fff">Aa</div>
+        <div class="meta"><b>text</b><code>#30343b</code></div>
+      </div><div class="role">
+        <div class="chip" style="background:#575c66;color:#fff">Aa</div>
+        <div class="meta"><b>text-muted</b><code>#575c66</code></div>
+      </div><div class="role">
+        <div class="chip" style="background:#858c98;color:#fff">Aa</div>
+        <div class="meta"><b>text-subtle</b><code>#858c98</code></div>
+      </div><div class="role">
+        <div class="chip" style="background:#2c66ea;color:#fff">Aa</div>
+        <div class="meta"><b>primary</b><code>#2c66ea</code></div>
+      </div><div class="role">
+        <div class="chip" style="background:#2050c4;color:#fff">Aa</div>
+        <div class="meta"><b>primary-hover</b><code>#2050c4</code></div>
+      </div><div class="role">
+        <div class="chip" style="background:#007dab;color:#fff">Aa</div>
+        <div class="meta"><b>accent</b><code>#007dab</code></div>
+      </div><div class="role">
+        <div class="chip" style="background:#7d4edf;color:#fff">Aa</div>
+        <div class="meta"><b>accent-2</b><code>#7d4edf</code></div>
+      </div><div class="role">
+        <div class="chip" style="background:#ffffff;color:#111">Aa</div>
+        <div class="meta"><b>on-primary</b><code>#ffffff</code></div>
+      </div></div>
+        </div>
+        <div>
+          <div class="ramp-head"><h3>Contrast audit</h3><span>WCAG 2.2 ratio · APCA Lc</span></div>
+          <table class="audit">
+            <thead><tr><th>Pair</th><th>Preview</th><th>WCAG</th><th>APCA</th><th>Verdict</th></tr></thead>
+            <tbody id="audit">
+      <tr>
+        <td>text on bg</td>
+        <td><span class="swatch-inline" style="background:#f4f6f8;color:#30343b">Aa</span></td>
+        <td class="mono">11.54:1</td>
+        <td class="mono">Lc 92.9</td>
+        <td><span class="verdict ok">AAA</span></td>
+      </tr>
+    
+      <tr>
+        <td>muted text on bg</td>
+        <td><span class="swatch-inline" style="background:#f4f6f8;color:#575c66">Aa</span></td>
+        <td class="mono">6.20:1</td>
+        <td class="mono">Lc 77.6</td>
+        <td><span class="verdict ok">AA</span></td>
+      </tr>
+    
+      <tr>
+        <td>subtle text on bg (tertiary)</td>
+        <td><span class="swatch-inline" style="background:#f4f6f8;color:#858c98">Aa</span></td>
+        <td class="mono">3.13:1</td>
+        <td class="mono">Lc 55.8</td>
+        <td><span class="verdict ok">AA-large</span></td>
+      </tr>
+    
+      <tr>
+        <td>text on surface</td>
+        <td><span class="swatch-inline" style="background:#ffffff;color:#30343b">Aa</span></td>
+        <td class="mono">12.50:1</td>
+        <td class="mono">Lc 98.4</td>
+        <td><span class="verdict ok">AAA</span></td>
+      </tr>
+    
+      <tr>
+        <td>primary on bg</td>
+        <td><span class="swatch-inline" style="background:#f4f6f8;color:#2c66ea">Aa</span></td>
+        <td class="mono">4.62:1</td>
+        <td class="mono">Lc 68.4</td>
+        <td><span class="verdict ok">AA</span></td>
+      </tr>
+    
+      <tr>
+        <td>on-primary on primary</td>
+        <td><span class="swatch-inline" style="background:#2c66ea;color:#ffffff">Aa</span></td>
+        <td class="mono">5.01:1</td>
+        <td class="mono">Lc -79.4</td>
+        <td><span class="verdict ok">AA</span></td>
+      </tr>
+    
+      <tr>
+        <td>border on bg</td>
+        <td><span class="swatch-inline" style="background:#f4f6f8;color:#858c98">Aa</span></td>
+        <td class="mono">3.13:1</td>
+        <td class="mono">Lc 55.8</td>
+        <td><span class="verdict ok">AA-large</span></td>
+      </tr>
+    </tbody>
+          </table>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section id="tools">
+  <div class="wrap">
+    <p class="eyebrow">Surface</p>
+    <h2>Seven tools, one coherent system</h2>
+    <p class="lede">
+      An agent calls these in order — palette, scales, grid, export — and gets artifacts that agree with
+      each other because they come from one engine.
+    </p>
+    <div class="tools">
+      <div class="tool"><code>build_palette</code><p>Eleven-step OKLCH ramps per harmony hue plus a contrast-checked semantic theme for light or dark.</p></div>
+      <div class="tool"><code>audit_contrast</code><p>WCAG 2.2 and APCA per pair, with the smallest lightness change that makes it pass.</p></div>
+      <div class="tool"><code>build_type_scale</code><p>Modular scale with paired line-height and tracking, emitted as fluid <code>clamp()</code>.</p></div>
+      <div class="tool"><code>build_spacing_scale</code><p>Spacing ladder from a base unit, snapped to a pixel grid, as custom properties.</p></div>
+      <div class="tool"><code>build_layout_grid</code><p>Container, fluid gutters, per-breakpoint columns and span utilities.</p></div>
+      <div class="tool"><code>export_design_tokens</code><p>CSS, SCSS, W3C DTCG JSON, Tailwind v4 <code>@theme</code>, or a JS module — optionally written to disk.</p></div>
+      <div class="tool"><code>render_specimen</code><p>A self-contained HTML style guide with the audit baked into the page.</p></div>
+    </div>
+  </div>
+</section>
+
+<section id="cli">
+  <div class="wrap">
+    <p class="eyebrow">Terminal &amp; CI</p>
+    <h2>The same engine, without an agent</h2>
+    <div class="split">
+      <div>
+        <pre><code><span class="c"># palette + semantic theme + audit</span>
+designkit palette --seed <span class="s">"#7c3aed"</span> --scheme triadic
+
+<span class="c"># the pairs you actually ship</span>
+designkit contrast \
+  --pair <span class="s">"#999999,#ffffff,body copy"</span> \
+  --pair <span class="s">"#111827,#ffffff,headings"</span>
+
+<span class="c"># every token format at once</span>
+designkit tokens --seed <span class="s">"#0f766e"</span> \
+  --format all --out tokens/
+
+<span class="c"># a style guide you can send someone</span>
+designkit specimen --seed <span class="s">"#2563eb"</span> \
+  --title <span class="s">"Ledger"</span> --out docs/design-system.html</code></pre>
+      </div>
+      <div>
+        <pre><code><span class="c"># fail the build when a pair drifts out of AA</span>
+<span class="n">$</span> designkit audit --input a11y.json --target 4.5
+
+# Contrast audit (6 pairs, target 4.5:1)
+1 of 6 pair(s) fail.
+
+### muted text on surface
+- WCAG: 3.42:1 — normal AA fail, large AA pass
+- APCA: Lc 58.9 (Lc60 body 16px needs |Lc| ≥ 60)
+- Fix: `#5c6070` → 4.51:1; darker by ΔE 6.1
+
+<span class="c">✗ 1 of 6 pair(s) below 4.5:1</span></code></pre>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section id="install">
+  <div class="wrap">
+    <p class="eyebrow">Install</p>
+    <h2>Drop it into any MCP client</h2>
+    <p class="lede">Node 18+. The server speaks stdio, so any client that reads an <code>mcpServers</code> block works.</p>
+    <div class="split">
+      <div>
+        <pre><code><span class="c">// claude_desktop_config.json · .cursor/mcp.json</span>
+{
+  <span class="s">"mcpServers"</span>: {
+    <span class="s">"designkit"</span>: {
+      <span class="s">"command"</span>: <span class="s">"npx"</span>,
+      <span class="s">"args"</span>: [<span class="s">"-y"</span>, <span class="s">"designkit-mcp"</span>]
+    }
+  }
+}</code></pre>
+      </div>
+      <div>
+        <pre><code><span class="c"># or run it straight from a clone</span>
+git clone https://github.com/<span class="n">you</span>/designkit-mcp
+cd designkit-mcp
+npm install &amp;&amp; npm run build
+node dist/index.js
+
+<span class="c"># prove the protocol works</span>
+npm run smoke</code></pre>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section>
+  <div class="wrap">
+    <p class="eyebrow">Why the numbers hold</p>
+    <h2>Pinned to published data, not to itself</h2>
+    <div class="cards">
+      <div class="card lead">
+        <span class="k">OKLCH</span>
+        <h3>Perceptually even ramps</h3>
+        <p>Tone 500 of every hue is the same darkness, because the ramp uses a fixed perceptual lightness curve. Chroma drops per step until the colour fits sRGB, so hue survives instead of clipping.</p>
+      </div>
+      <div class="card">
+        <span class="k">WCAG 2.2</span>
+        <h3>21:1 is 21:1</h3>
+        <p>Black on white measures exactly 21:1; the classic <code>#767676</code> boundary passes 4.5:1 and <code>#777777</code> fails, as published.</p>
+      </div>
+      <div class="card">
+        <span class="k">APCA 0.1.9</span>
+        <h3>Readability, not just compliance</h3>
+        <p>Black on white is Lc 106.04 and white on black is Lc −107.88 in the test suite — the reference values from the APCA-W3 spec.</p>
+      </div>
+      <div class="card">
+        <span class="k">Enforcement</span>
+        <h3>Roles that cannot ship broken</h3>
+        <p>Text roles walk to the nearest tone that clears the target. If a mid-lightness button can satisfy neither white nor black, the button tone moves instead.</p>
+      </div>
+    </div>
+  </div>
+</section>
+
+<footer>
+  <div class="wrap inner">
+    <span>designkit-mcp · MIT · built by <a href="https://github.com/">Zandy Gaming</a></span>
+    <span><a href="#top">Back to top</a></span>
+  </div>
+</footer>
+
+<script src="designkit.js"></script>
+<script>
+(() => {
+  const dk = window.designkit;
+  const STOPS = [50, 100, 200, 300, 400, 500, 600, 700, 800, 900, 950];
+  const el = (id) => document.getElementById(id);
+
+  const state = { seed: '#2563eb', scheme: 'analogous', mode: 'light', enforce: 'AA' };
+
+  const isLight = (hex) => {
+    const rgb = dk.parseColor(hex);
+    return 0.2126 * rgb.r + 0.7152 * rgb.g + 0.0722 * rgb.b > 0.55;
+  };
+
+  function render() {
+    const palette = dk.buildPalette({
+      seed: state.seed,
+      scheme: state.scheme,
+      mode: state.mode,
+      enforce: state.enforce,
+    });
+
+    el('mode-note').textContent = `${state.mode} mode · ${state.enforce === 'none' ? 'no enforcement' : state.enforce + ' enforced'}`;
+
+    el('ramps').innerHTML = Object.entries(palette.ramps).map(([name, ramp]) => `
+      <div style="margin-bottom:16px">
+        <div class="ramp-head"><h3>${name}</h3><span>${ramp[500].oklch}</span></div>
+        <div class="ramp-row">
+          ${STOPS.map((stop) => {
+            const t = ramp[stop];
+            const fg = isLight(t.hex) ? '#111' : '#fff';
+            return `<div class="sw" style="background:${t.hex};color:${fg}">
+              <span class="n">${stop}</span><span>${t.hex}</span>
+            </div>`;
+          }).join('')}
+        </div>
+      </div>
+    `).join('');
+
+    el('roles').innerHTML = palette.semantic.map((t) => {
+      const fg = isLight(t.hex) ? '#111' : '#fff';
+      return `<div class="role">
+        <div class="chip" style="background:${t.hex};color:${fg}">Aa</div>
+        <div class="meta"><b>${t.role}</b><code>${t.hex}</code></div>
+      </div>`;
+    }).join('');
+
+    el('audit').innerHTML = palette.audit.map((a) => `
+      <tr>
+        <td>${a.pair}</td>
+        <td><span class="swatch-inline" style="background:${a.background};color:${a.foreground}">Aa</span></td>
+        <td class="mono">${a.ratio.toFixed(2)}:1</td>
+        <td class="mono">Lc ${a.apca}</td>
+        <td><span class="verdict ${a.pass ? 'ok' : 'bad'}">${a.pass ? a.best : 'fail'}</span></td>
+      </tr>
+    `).join('');
+  }
+
+  el('seed').addEventListener('input', (e) => {
+    state.seed = e.target.value;
+    el('seed-hex').value = e.target.value;
+    render();
+  });
+
+  el('seed-hex').addEventListener('input', (e) => {
+    const value = e.target.value.trim();
+    if (!/^#?[0-9a-f]{3,8}$/i.test(value)) return;
+    const hex = value.startsWith('#') ? value : `#${value}`;
+    try {
+      dk.parseColor(hex);
+      state.seed = hex.length === 4 || hex.length === 7 ? hex : hex.slice(0, 7);
+      if (state.seed.length === 7) el('seed').value = state.seed;
+      render();
+    } catch {}
+  });
+
+  el('scheme').addEventListener('change', (e) => { state.scheme = e.target.value; render(); });
+  el('enforce').addEventListener('change', (e) => { state.enforce = e.target.value; render(); });
+
+  el('mode').addEventListener('click', (e) => {
+    const btn = e.target.closest('button[data-mode]');
+    if (!btn) return;
+    state.mode = btn.dataset.mode;
+    for (const b of el('mode').querySelectorAll('button')) {
+      b.setAttribute('aria-pressed', String(b.dataset.mode === state.mode));
+    }
+    render();
+  });
+
+  el('copy-btn').addEventListener('click', async () => {
+    try {
+      await navigator.clipboard.writeText(el('install-cmd').textContent);
+      el('copy-btn').textContent = 'Copied';
+      setTimeout(() => { el('copy-btn').textContent = 'Copy'; }, 1400);
+    } catch { el('copy-btn').textContent = 'Ctrl+C'; }
+  });
+
+  render();
+})();
+</script>
+
+
+</body></html>
