@@ -29,8 +29,11 @@ Download the HTML when it looks right.
 The studio and the CLI share one engine, so the preview *is* the output.
 
 ```bash
+git clone https://github.com/ZapGaming/vitrine && cd vitrine
+npm install && npm run build && npm link   # puts `vitrine` on your PATH
+
 # one command, one finished site
-npx vitrine build \
+vitrine build \
   --brand "Ninefold" \
   --tagline "glass, light and slow motion" \
   --seed "#c2703f" \
@@ -51,6 +54,9 @@ npx vitrine build \
 | `moods` | List the atmospheres |
 
 `--json` on any command returns the raw structure.
+
+> Not on npm yet: clone and `npm link` as above, or run `node dist/cli.js build …` straight from
+> the checkout.
 
 ### Section and mark flags
 
